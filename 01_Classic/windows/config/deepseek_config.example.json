@@ -1,0 +1,11 @@
+{
+  "api_key": "",
+  "base_url": "https://api.deepseek.com/chat/completions",
+  "model": "deepseek-v4-pro",
+  "timeout_sec": 60,
+  "poll_sec": 15,
+  "signal_max_age_sec": 90,
+  "post_m5_bars": 3,
+  "max_memory_chars": 1200,
+  "thinking": true
+}

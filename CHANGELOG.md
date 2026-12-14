@@ -1,0 +1,41 @@
+# 更新日志（Changelog）
+
+本文件记录「DeepSeek EA 三版本」公开发行二进制包的变更。
+
+---
+
+## v1.0.1 — 2026-12-14
+
+### 规则调整
+
+- **复盘与数据库改为仅记录止损单**：只有 `exit_reason=SL` 的平仓会进入 DeepSeek 复盘并写入该版本的 `data/memory.db`（`trades` / `lessons`）；**止盈（TP）**、提前平仓、手动平仓等其它出口不调用复盘、不写数据库，桥直接写 `review_ack.json` 解锁下一单。
+- 三版桥程序（Windows `.exe` / macOS 可执行文件）已按新规则重新打包，EA 逻辑不变。
+
+---
+
+## v1.0.0 — 2026-12-14
+
+### 交付内容
+
+- **三套独立版本**（分别放在 `01_Classic/`、`02_Hybrid/`、`03_Active/`，每个文件夹各带使用文档）：
+  - **01 经典硬止盈止损复盘版**：`deepseek-v4-pro` 定方向与 SL/TP → 硬 SL/TP 走完 → 平仓复盘入库。
+  - **02 快慢双层过滤复盘版**：快层 `deepseek-flash` 初筛 + 慢层 `deepseek-v4-pro` 决策/复盘，支持限价回踩单。
+  - **03 AI 全程盯盘接管复盘版**：开单 + 持仓中途管理（保本 / 收紧止损 / 提前平仓防抖）+ 硬 SL 兜底 + 平仓双维复盘。
+- **Windows / macOS 双平台本机 AI 桥**：已用 PyInstaller 打包为单文件可执行程序（Windows `.exe` 与 macOS arm64 可执行文件），用户无需安装 Python，发布包不含 `.mq5`/`.mqh`/`.py` 源码。
+- **API Key 走本机 JSON 配置文件**：各版本桥从自己文件夹的 `config/deepseek_config.json` 读取 `api_key`，不使用本机端口，也无需 MT5 WebRequest 白名单。
+- **模型更新**：使用 DeepSeek 官方当前受支持的 `deepseek-flash` 与 `deepseek-v4-pro`，支持 thinking 开关。
+- **三版统一加图表面板**：EA 通过 `Comment` 显示桥/Key 状态、最新信号、持仓、SL/TP、复盘锁、当日盈亏与连亏数。
+- **安全与风控**：
+  - 三版均新增/保留 `EnableTrading`（默认 `false`）与 `AllowRealAccount`（默认 `false`）开关；`AllowRealAccount=false` 时实盘账户拒绝开单。
+  - 新增 `USC`（美分账户）支持：金额参数仍按美元计，在 USC 账户自动按 1 USD = 100 USC 换算；其它币种拒绝开单。
+  - 修复 03 复盘锁设置时机（先上锁再写平仓文件）；修复 01 下单状态超时恢复（`PendingOpenTimeoutSec`）；修复 02 复盘数值容错。
+  - 一单一结硬门禁、硬 SL/TP、固定手数、点差/新闻/时段/日亏/连亏熔断、复盘锁与 SQLite 记忆库。
+- **文档**：根目录说明、各版本独立使用文档（Windows + macOS）、风险与安全说明、许可协议、更新日志。
+
+### 已知限制与提示
+
+> [!WARNING]
+> - 发布前尚未在 Windows MT5 上完成真实的模拟盘端到端验证；本次已完成离线单测（20/20、26/26、19/19）与 MetaEditor 编译（0 errors / 0 warnings），并对打包后的 Windows / macOS 桥程序做了启动冒烟测试。
+> - 打包后的桥程序未做商业代码签名：Windows SmartScreen 可能提示未知发布者；macOS Gatekeeper 可能要求右键打开或移除隔离属性（见各版本 README）。
+> - macOS 可执行文件为 Apple Silicon（arm64）版本。
+> - 请务必先在模拟账户测试，理解全部风险后再决定是否使用。

@@ -1,0 +1,20 @@
+{
+  "api_key": "YOUR_DEEPSEEK_API_KEY",
+  "base_url": "https://api.deepseek.com/chat/completions",
+  "model": "deepseek-v4-pro",
+  "timeout_sec": 60,
+  "poll_sec": 5,
+  "manage_interval_sec": 45,
+  "min_hold_before_early_close_sec": 180,
+  "snapshot_max_age_sec": 30,
+  "decision_ttl_sec": 60,
+  "post_exit_bars_required": 3,
+  "post_exit_wait_max_sec": 3600,
+  "review_retry_base_sec": 30,
+  "review_retry_max_sec": 3600,
+  "min_sl_usd": 2.5,
+  "max_sl_usd": 8.0,
+  "min_risk_reward": 1.2,
+  "memory_db": "data/memory.db",
+  "thinking": true
+}
