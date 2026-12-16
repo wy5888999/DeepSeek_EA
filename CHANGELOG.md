@@ -4,6 +4,16 @@
 
 ---
 
+## v1.0.7 — 2026-12-16
+
+### 发布包内置空数据库
+
+- 三版每个平台文件夹（`windows/`、`mac/`）下新增 `data/memory.db`：这是对应版本已初始化好的 SQLite 空库（`trades` / `lessons` / `rules_summary`，03 版另含 `manage_actions`），**0 条交易记录**，不含任何个人数据或 API Key。
+- 桥启动后直接使用该库；只有**止损（SL）**平仓的复盘记录会写入数据库，止盈及其它平仓不写库。若删除 `data/memory.db`，桥启动时会自动重新创建空库。
+- 可直接用 DB Browser for SQLite 或 `sqlite3` 打开每个版本自己的 `data/memory.db` 查看复盘记录和教训。
+
+---
+
 ## v1.0.6 — 2026-12-16
 
 ### 修复实盘环境门禁误报 `trade_session_block`
