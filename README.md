@@ -1,63 +1,98 @@
-# DeepSeek EA · XAUUSD 一单一结 + DeepSeek 闭环复盘（公开二进制发行版）
+# DeepSeek EA · XAUUSD 一单一结 + DeepSeek 复盘（v1.0.7 公开发行二进制版）
 
-面向 **MetaTrader 5 (MT5)** 的 XAUUSD（黄金）自动化交易 EA，包含三个独立的版本。每套版本都严格遵循「**一单一结 + 硬止损/硬止盈 + 平仓后 DeepSeek 复盘 + SQLite 记忆库**」，并随附打包好的 Windows 与 macOS 本机 AI 桥程序（**无需安装 Python，也不含任何源码**）。
+面向 **MetaTrader 5 (MT5)** 的 XAUUSD（黄金）自动交易 EA，包含 **三个独立版本**。每套版本都遵循「**一单一结 + 硬止损/硬止盈 + 止损后 DeepSeek 复盘 + SQLite 记忆库**」，随附打包好的 Windows 与 macOS 本机 AI 桥程序（**用户无需安装 Python，发布包不含任何源码**）。
 
 > [!CAUTION]
-> **本软件涉及真实资金交易，不构成投资建议，不保证盈利。** 当前版本尚未完成模拟盘端到端验证，请务必先在**模拟账户**充分测试。三个版本的 EA 默认 `EnableTrading=false`（不交易），且默认 `AllowRealAccount=false`（拒绝实盘账户交易）。使用前请完整阅读 [RISK_AND_SECURITY.md](RISK_AND_SECURITY.md) 与 [LICENSE](LICENSE)。
+> **本软件涉及真实资金交易，不构成投资建议，不保证盈利。** 尚未经过实际模拟账户长期验证，请务必先在**模拟账户**测试。EA 默认 `EnableTrading=false`（不交易）且 `AllowRealAccount=false`（实盘账户拒绝开单）。使用前请完整阅读 [RISK_AND_SECURITY.md](RISK_AND_SECURITY.md)、[DATABASE.md](DATABASE.md) 与 [LICENSE](LICENSE)。
 
 ---
 
-## 三个版本（每套独立文件夹 + 各自的使用文档）
+## 文档导航（安装、数据库都在这里）
 
-| 文件夹 | 版本 | 核心机制 |
+| 文档 | 内容 |
+| :--- | :--- |
+| [**INSTALL_WINDOWS.md**](INSTALL_WINDOWS.md) | Windows 安装与运行完整步骤（含数据库位置） |
+| [**INSTALL_MAC.md**](INSTALL_MAC.md) | macOS 安装与运行完整步骤（含数据库位置） |
+| [**DATABASE.md**](DATABASE.md) | **数据库在哪、表结构、何时写入、如何查看/备份** |
+| [**VERSIONS.md**](VERSIONS.md) | 三个版本的区别与选择建议 |
+| [**RISK_AND_SECURITY.md**](RISK_AND_SECURITY.md) | API Key 安全与实盘风险 |
+| [CHANGELOG.md](CHANGELOG.md) | 版本更新记录 |
+| [LICENSE](LICENSE) | 无源码二进制发行许可 |
+| 各版本使用文档 | [01_Classic/README.md](01_Classic/README.md) · [02_Hybrid/README.md](02_Hybrid/README.md) · [03_Active/README.md](03_Active/README.md) |
+
+---
+
+## 三个版本
+
+| 文件夹 | 版本 | 当前核心机制（v1.0.5+） |
 | :--- | :--- | :--- |
-| [**01_Classic**](01_Classic/README.md) | 经典硬止盈止损复盘版（方案 A） | DeepSeek 读指标定方向与 SL/TP → 单笔挂硬 SL/TP 走完 → 止损平仓后复盘入库（止盈直接解锁不入库）。归因最干净，推荐先试这一版。 |
-| [**02_Hybrid**](02_Hybrid/README.md) | 快慢双层过滤复盘版（方案 A+C） | 快层 `deepseek-flash` 初筛过滤噪音 → 共振才用 `deepseek-v4-pro` 深度决策与复盘；支持限价回踩单。 |
-| [**03_Active**](03_Active/README.md) | AI 全程盯盘接管复盘版（方案 B） | 开单 + 持仓中途定时管理（继续持有 / 推保本 / 收紧止损 / 提前平仓）+ 硬 SL 兜底 + 平仓双维复盘。 |
+| [**01_Classic**](01_Classic/README.md) | 经典硬止盈止损复盘版（魔术号 201） | 桥本地按 H1/M15 EMA20/50 与斜率定方向，方向一致用 M5 ATR 算 SL/TP 直接下市价单；持仓不干预；止损平仓 → DeepSeek 复盘入库；止盈直接解锁。 |
+| [**02_Hybrid**](02_Hybrid/README.md) | 快慢双层过滤复盘版（魔术号 202） | 在 01 基础上增加本地前置过滤（点差、ATR 区间、快照新鲜度等）；同样 EMA+ATR 本地生成市价单；止损平仓 → DeepSeek 复盘入库。 |
+| [**03_Active**](03_Active/README.md) | AI 全程盯盘接管复盘版（魔术号 203） | EMA+ATR 本地开仓；持仓期间默认每 45 秒由 DeepSeek 复核（KEEP/推保本/收紧止损/提前平仓，只紧不松 SL、最短 180 秒、2 次确认）；止损平仓复盘入库，其它出口直接解锁。 |
 
-每个版本文件夹结构一致：
+> 三个版本各自独立魔术号和信号目录，**同一账户、同一品种不要同时挂载多个版本**，否则会各开各的单。请一次只运行一个版本。
+
+---
+
+## 发布包目录结构（数据库位置也标出来了）
 
 ```text
-01_Classic/
-├── README.md                    # 该版本自己的完整使用文档（Windows + macOS）
-├── windows/
-│   ├── XAUUSD_Single_Classic_EA.ex5   # 编译好的 EA（复制到 MT5 的 MQL5\Experts）
-│   ├── bridge_classic.exe             # Windows 本机 AI 桥（免源码、免装 Python）
-│   ├── start_bridge.bat               # 双击启动桥（首次自动生成配置并打开记事本）
-│   └── config/deepseek_config.example.json
-└── mac/
-    ├── XAUUSD_Single_Classic_EA.ex5   # 同一份编译好的 EA
-    ├── bridge_classic                 # macOS（Apple Silicon arm64）本机 AI 桥
-    ├── start_bridge.command           # 双击/右键打开启动桥
-    └── config/deepseek_config.example.json
+DeepSeek_EA/
+├── README.md
+├── INSTALL_WINDOWS.md
+├── INSTALL_MAC.md
+├── DATABASE.md
+├── VERSIONS.md
+├── RISK_AND_SECURITY.md
+├── CHANGELOG.md
+├── LICENSE
+├── 01_Classic/
+│   ├── README.md
+│   ├── windows/
+│   │   ├── XAUUSD_Single_Classic_EA.ex5
+│   │   ├── bridge_classic.exe
+│   │   ├── start_bridge.bat
+│   │   ├── config/deepseek_config.example.json
+│   │   └── data/memory.db            ← 已初始化的空数据库（0 条记录）
+│   └── mac/
+│       ├── XAUUSD_Single_Classic_EA.ex5
+│       ├── bridge_classic
+│       ├── start_bridge.command
+│       ├── config/deepseek_config.example.json
+│       └── data/memory.db            ← 已初始化的空数据库（0 条记录）
+├── 02_Hybrid/   （结构相同：bridge_hybrid.exe / bridge_hybrid，data/memory.db）
+└── 03_Active/   （结构相同：bridge_active.exe / bridge_active，data/memory.db）
 ```
 
-`02_Hybrid` 与 `03_Active` 同理，只是文件名与配置里的模型不同。
-
-其他仓库文件：
-- [RISK_AND_SECURITY.md](RISK_AND_SECURITY.md) — API Key 与实盘风险说明（**必读**）
-- [**VERSIONS.md**](VERSIONS.md) — **三个版本的区别与选型对比（必看）**
-- [CHANGELOG.md](CHANGELOG.md) — 版本变更
-- [LICENSE](LICENSE) — 无源码二进制发行许可
+**数据库一句话位置**：哪台电脑、哪个平台运行桥，数据库就在那个平台文件夹的 `data/memory.db`（例如 Windows 用 `01_Classic\windows\data\memory.db`，Mac 用 `01_Classic/mac/data/memory.db`）。发布包已附空库，桥启动直接使用；删除后启动桥会自动重建；它不在 MT5 的 `Common\Files` 里（那里只是 EA↔桥通信的 JSON 文件）。详见 [DATABASE.md](DATABASE.md)。
 
 ---
 
-## 快速开始（三步）
+## 快速安装（详细步骤看对应安装文档）
 
-1. **准备 DeepSeek API Key**：前往 DeepSeek 开放平台创建你自己的 API Key。建议单独建一个 Key 并设置额度上限。
-2. **选择版本，按其 README 安装**：把 `.ex5` 放进 MT5 的 `MQL5\Experts`，在 `config/deepseek_config.json` 里填入自己的 API Key，启动桥程序，再把 EA 拖到 **XAUUSD** 图表。
-3. **先模拟盘，后考虑实盘**：先在模拟账户把 EA 参数 `EnableTrading` 改为 `true` 验证；`AllowRealAccount` 保持 `false` 即拒绝实盘下单。只有你完全理解风险后才可自行改为 `true`，后果自负。
+### Windows
+1. 解压到固定目录（如 `D:\DeepSeek_EA`）。
+2. 把对应版本 `windows\XAUUSD_Single_*.ex5` 复制到 MT5 的 `MQL5\Experts`，在导航器右键「刷新」，拖到 XAUUSD 图表。
+3. 双击该版本 `windows\start_bridge.bat`，首次会自动打开 `config\deepseek_config.json`，填入自己的 DeepSeek API Key 保存，保持黑色桥窗口开着。
+4. 看图表左上角面板应显示「桥在线 / Key 已加载」；先在**模拟账户**把 EA 输入参数 `EnableTrading` 改为 `true` 测试（`AllowRealAccount` 保持 `false` 拒绝实盘）。
+5. 数据库在 `windows\data\memory.db`。
+
+### macOS（Apple Silicon arm64）
+1. 解压到例如 `~/DeepSeek_EA`。
+2. 把对应版本 `mac/XAUUSD_Single_*.ex5` 复制到 Mac 版 MT5 的 `MQL5/Experts`（用 MT5 菜单「文件 → 打开数据文件夹」进入），刷新导航器后拖到 XAUUSD 图表。
+3. 双击 `mac/start_bridge.command`（首次可能被 Gatekeeper 拦住：右键 → 打开，或 `xattr -dr com.apple.quarantine .`）；自动生成 `config/deepseek_config.json` 并打开编辑，填入自己的 API Key 保存，重新运行并保持终端窗口开着。
+4. 看面板「桥在线 / Key 已加载」；先在模拟账户把 `EnableTrading` 改为 `true`。
+5. 数据库在 `mac/data/memory.db`。
 
 ---
 
-## 重要说明
+## 重要规则
 
-- **API Key 存放**：Key 只保存在本机 `config/deepseek_config.json`（明文），不经过任何第三方服务器，也不会上传到本仓库。不要把这个文件、截图或含 Key 的日志发给别人。
-- **无需端口 / WebRequest**：EA 与本机桥通过 MT5 的 `Common\Files\ai_v2_*` 目录 JSON 文件通信，不需要设置 MT5 WebRequest 白名单，也没有本机端口。
-- **模型**：当前使用 DeepSeek 官方受支持模型 `deepseek-flash` 与 `deepseek-v4-pro`；模型名写在配置 JSON 里，未来官方更新模型时可直接修改配置，不必重新下载程序。
-- **账户币种**：支持 `USD` 与 `USC`（美分账户）；风控金额参数按美元填写，程序在 USC 账户自动按 1 USD = 100 USC 换算。
-- **同一账户同一品种不要同时挂载多个版本**：三个版本各自只检查自己魔术号（201/202/203）的持仓，同时挂可能同时开出多单。
-- **先桥后 EA**：先启动桥程序并保持窗口打开，再在 MT5 挂 EA；顺序反了面板会显示桥不在线。
-- **没有源码**：本仓库只放编译后的 `.ex5`、打包好的桥可执行文件、配置模板与文档，不含 `.mq5`/`.mqh`/`.py` 源码。
-- **复盘与数据库规则**：只有**止损（SL）**平仓会进入 DeepSeek 复盘并写入该版本的 `data/memory.db`（`trades`/`lessons`）；**止盈（TP）**及其它平仓跳过复盘、不写数据库，桥直接写回 `review_ack.json` 解锁下一单。
-- **数据库**：发布包每个平台文件夹已自带初始化好的空库 `data/memory.db`（仅表结构、0 条记录、无个人数据）；桥启动后直接使用，删除后也会自动重建。
+- **一单一结**：场上本版本持仓 + 挂单必须为 0 才能开新单；持仓期间绝不加仓；平仓后进入复盘锁，收到复盘回执才解锁下一单；没有任何网格、马丁、补仓代码。
+- **硬止损止盈归 EA**：开仓必须同时带服务器端 SL/TP；SL 距离限制在 `[MinSlUSD, MaxSlUSD]`（默认 2.5~8.0 美元），盈亏比不低于 `MinRiskReward`；固定手数，禁止翻倍。
+- **开仓逻辑（v1.0.5 起）**：H1/M15 的 EMA20/50 与 EMA20 斜率一致决定方向；方向一致时由桥用 M5 ATR14 计算 SL/TP 并本地直接写单，不调用模型开仓；方向不一致直接 HOLD。
+- **复盘与数据库**：只有**止损（SL）**平仓会做确定性微回测 + DeepSeek 复盘并写入 `data/memory.db`；**止盈（TP）**、提前平仓、手动平仓等不调用复盘、不写库，桥直接写 `review_ack.json` 解锁。
+- **API Key**：放在桥的 `config/deepseek_config.json`（本机明文，不上传），不需要端口、不需要 MT5 WebRequest 白名单。不要分享该配置文件或截图。
+- **模型**：DeepSeek 当前受支持模型 `deepseek-flash` / `deepseek-v4-pro`，写在配置 JSON 里，将来换模型改配置即可。
+- **账户币种**：支持 `USD` 与 `USC`（美分账户）；金额参数按美元填写，USC 自动按 1 USD = 100 USC 换算。
+- **无源码**：仓库/压缩包只含 `.ex5`、打包好的桥可执行文件、配置模板、空数据库与文档，不含 `.mq5`/`.mqh`/`.py` 源码。

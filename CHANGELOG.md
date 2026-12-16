@@ -4,6 +4,19 @@
 
 ---
 
+## v1.0.8 — 2026-12-16
+
+### 文档重做：补全安装指南与数据库说明（二进制同 v1.0.7）
+
+- 重写根目录 `README.md`，新增文档导航与发布包目录结构（标出 `data/memory.db` 位置）。
+- 新增 `INSTALL_WINDOWS.md`、`INSTALL_MAC.md` 完整分步安装指南（EA 安装、API Key 配置、桥启动、中文参数面板、模拟盘清单、常见问题、数据库位置）。
+- 新增 `DATABASE.md`：详细说明三版数据库在 Windows/macOS 的位置、表结构（`trades` / `lessons` / `rules_summary`，03 另含 `manage_actions`）、写入规则（仅止损平仓）、查看方式（DB Browser / sqlite3）、备份清空与隐私提醒。
+- 重写三个版本各自的 `README.md`：按当前 v1.0.5+ 的 EMA+ATR 本地开仓、仅止损复盘入库规则更新说明，并列出每版完整文件清单与数据库位置。
+- 更新 `VERSIONS.md` 与 `RISK_AND_SECURITY.md`：同步当前开仓/复盘逻辑与数据库隐私说明。
+- 本版本 **不修改 EA/桥二进制**，仅文档与打包内容说明更新。
+
+---
+
 ## v1.0.7 — 2026-12-16
 
 ### 发布包内置空数据库

@@ -1,141 +1,170 @@
-# 01 经典硬止盈止损复盘版 · 使用文档
+# 01 经典硬止盈止损复盘版 · 完整使用文档
 
-> 所属项目：[DeepSeek EA 三版本公开版](../README.md)。使用前请先阅读 [安全与交易风险说明](../RISK_AND_SECURITY.md) 与 [LICENSE](../LICENSE)。
+> 所属项目：[DeepSeek EA 三版本公开版](../README.md)  
+> 安装前请先看：[安全与交易风险说明](../RISK_AND_SECURITY.md)、[数据库说明](../DATABASE.md)、[许可协议](../LICENSE)
 
-**这是第 01 版：01 经典硬止盈止损复盘版。** DeepSeek 读多周期指标开仓并给硬止损/硬止盈 → 持仓期间不干预，单子由服务器端硬 SL/TP 走完 → 平仓后由 DeepSeek 复盘入库，解锁下一单。归因最干净，适合作为第一套试用的基线版本。
+**版本概览**：三版中最简洁的基线版：桥本地用 H1/M15 的 EMA20/50 与 EMA20 斜率判断方向，方向一致时用 M5 ATR 计算止损止盈并直接下市价单；持仓期间不干预，由服务器端硬 SL/TP 走完；只有止损平仓会触发 DeepSeek 复盘并写入数据库，止盈直接解锁进入下一单。
 
-- 文件：`XAUUSD_Single_Classic_EA.ex5`
-- 本机桥：Windows `bridge_classic.exe` / macOS `bridge_classic`
-- 魔术号：`201`；信号目录：MT5 `Common\Files\ai_v2_classic\`（EA 与桥自动使用，无需手动设置）
-- 默认模型配置：`deepseek-v4-pro`（`thinking: true`）
-- 默认风控状态：`EnableTrading=false`（不交易）、`AllowRealAccount=false`（实盘账户拒绝开单）
-- 可选机械保本：`EnableBreakEven` 默认关闭。
-- 单次信号有效期 `SignalMaxAgeSec=90` 秒；`PendingOpenTimeoutSec=180` 秒超时恢复下单锁。
+| 项目 | 内容 |
+| :--- | :--- |
+| 文件夹 | `01_Classic/` |
+| EA 文件 | `XAUUSD_Single_Classic_EA.ex5` |
+| 本机桥 | Windows `bridge_classic.exe` / macOS `bridge_classic`（Apple Silicon arm64） |
+| 魔术号 | `201` |
+| EA↔桥 文件目录 | MT5 `Common\Files\ai_v2_classic\`（自动识别，无需手动设置） |
+| 数据库 | 本版本平台文件夹下 `data\memory.db`（Windows）或 `data/memory.db`（macOS） |
+| 模型使用 | DeepSeek `deepseek-v4-pro`（thinking 开），仅用于**止损平仓后的复盘**（开仓方向与 SL/TP 已由桥本地按 EMA+ATR 直接生成，不调用模型开仓）。 |
+
+## 本版本特殊规则
+
+- 开仓决策：桥每 15 秒检查一次快照，H1 与 M15 的 EMA20/50 和 EMA20 斜率同向（多/空）才产生方向，否则 HOLD。
+- 止损止盈：按 M5 ATR14 自动计算（约 1.2 倍 ATR，限制在 2.5~8.0 美元，盈亏比至少 1.5，保留 2 位小数）。
+- 持仓中途：不干预；可选机械推保本 `EnableBreakEven` 默认关闭。
+- 下单类型：市价单。
 
 ---
 
-
-> **复盘与数据库规则**：只有**止损（SL）**平仓才会调用 DeepSeek 复盘并写入本版本的 `data/memory.db`；**止盈（TP）**及其它平仓不调用复盘、不写数据库，桥会直接写 `review_ack.json` 解锁下一单。
-
-
-> **数据库**：本版本发布包已自带初始化好的空库 `data/memory.db`（SQLite，0 条记录，仅表结构）；桥启动后直接使用，只有**止损（SL）**平仓的复盘记录会写入，止盈不写库。删除后桥会自动重建空库。
-
-## 一、这个文件夹里有什么
+## 一、文件夹里有什么
 
 ```text
-windows/
-  XAUUSD_Single_Classic_EA.ex5                 # MT5 编译好的 EA
-  bridge_classic.exe         # Windows 本机 AI 桥（免 Python、无源码）
-  start_bridge.bat     # 双击启动桥（首次自动生成配置并打开记事本）
-  config/deepseek_config.example.json
-mac/
-  XAUUSD_Single_Classic_EA.ex5                 # MT5 编译好的 EA（与 Windows 相同）
-  bridge_classic             # macOS（Apple Silicon arm64）本机 AI 桥
-  start_bridge.command # 双击/右键打开启动桥
-  config/deepseek_config.example.json
+01_Classic/
+├── README.md                                本使用文档
+├── windows/
+│   ├── XAUUSD_Single_Classic_EA.ex5                 复制到 MT5 的 MQL5\Experts
+│   ├── bridge_classic.exe                               Windows 本机 AI 桥（免装 Python、无源码）
+│   ├── start_bridge.bat                           双击启动桥；首次自动生成配置并打开记事本
+│   ├── config/deepseek_config.example.json        配置模板
+│   └── data/memory.db                             已初始化的空数据库（SQLite，0 条记录）
+└── mac/
+    ├── XAUUSD_Single_Classic_EA.ex5                 复制到 MT5 的 MQL5/Experts
+    ├── bridge_classic                                    macOS（Apple Silicon arm64）本机 AI 桥
+    ├── start_bridge.command                       双击/右键启动桥
+    ├── config/deepseek_config.example.json        配置模板
+    └── data/memory.db                             已初始化的空数据库（SQLite，0 条记录）
 ```
 
-> 三个版本共用同一个 XAUUSD 品种，但各有独立魔术号和信号目录。**同一账户同一品种不要同时挂载多个版本**，否则可能同时开出多单。请一次只测试并运行一个版本。
+> 三个版本都有独立的魔术号与信号目录，**同一账户、同一品种不要同时挂载多个版本**，否则会各开各的单。请一次只运行一个版本。
 
 ---
 
-## 二、Windows 安装与运行
+## 二、Windows 安装与运行（一步步）
 
-### 1. 安装 EA
+### 1. 解压并把文件夹放在固定位置
+把压缩包解压到例如 `D:\DeepSeek_EA\01_Classic\`（避免放在临时目录，后面需要保留 `config` 和 `data` 文件夹）。
 
-1. 打开 MT5 并登录**模拟账户**，打开 `XAUUSD` 图表。
-2. 在 MT5 菜单选择「**文件 → 打开数据文件夹**」。
-3. 进入 `MQL5\Experts` 目录，把 `windows\XAUUSD_Single_Classic_EA.ex5` 复制进去（这是把文件复制到文件夹，**不是**把内容粘贴到图表或 MetaEditor）。
-4. 回到 MT5，在「导航器 → EA交易/智能交易」上右键选择「刷新」，即可看到 `XAUUSD_Single_Classic_EA.ex5`。
-5. 把它拖到 XAUUSD 图表上。
+### 2. 安装 EA 到 MT5
+1. 打开 Windows 版 **MetaTrader 5**，登录**模拟账户**，打开 **XAUUSD**（或你券商的 `XAUUSD.c` 美分账户）图表。
+2. MT5 菜单点击「**文件 → 打开数据文件夹**」。
+3. 在弹出的终端数据目录中进入 `MQL5\Experts`。
+4. 把 `windows\XAUUSD_Single_Classic_EA.ex5` **复制**到 `MQL5\Experts` 目录里（是复制文件到文件夹，不是把源码/内容粘贴到图表或 MetaEditor）。
+5. 回到 MT5，在左侧「导航器 → EA交易 / 智能交易」空白处右键选择「**刷新**」，就能看到 `XAUUSD_Single_Classic_EA.ex5`。
+6. 把它**拖到 XAUUSD 图表**上，在弹出窗口先点「确定」/保持默认参数（先观察）。
 
-### 2. 配置 DeepSeek API Key
+### 3. 配置 DeepSeek API Key
+1. 双击 `windows\start_bridge.bat`。
+   - 首次运行会自动把 `config\deepseek_config.example.json` 复制为 `config\deepseek_config.json`，并用记事本打开。
+2. 把 `"api_key"` 的值改成你自己的 DeepSeek API Key（`sk-` 开头），保存并关闭记事本。
+3. 等待黑色命令行窗口继续运行；如果窗口关闭或没启动，再次双击 `start_bridge.bat`（或直接双击 `windows\bridge_classic.exe`）。
+4. **保持桥窗口一直开着**，不要关闭。
+   - 如果提示 `配置文件错误` 或窗口一闪而过：确认 `windows\config\deepseek_config.json` 存在，且 `api_key` 已填真实 Key（`YOUR_DEEPSEEK_API_KEY` / 空字符串不算）。
+   - 手动在命令行排查：
+     ```bat
+     cd /d 你的解压目录\01_Classic\windows
+     bridge_classic.exe
+     ```
+5. 模型等其它配置保持示例默认即可；以后 DeepSeek 更新模型名时，直接修改 `config\deepseek_config.json` 里的 `model` 字段，不需要重新下载程序。
 
-1. 先双击 `windows\start_bridge.bat`。首次运行时如果 `config\deepseek_config.json` 不存在，脚本会自动从 `config\deepseek_config.example.json` 复制一份并用记事本打开。
-2. 把 `"api_key"` 的值改成你自己的 DeepSeek API Key（通常以 `sk-` 开头），保存并关闭记事本。
-3. 之后回到启动桥的黑色窗口；如果没有自动启动，可再次双击 `start_bridge.bat` 或直接双击 `windows\bridge_classic.exe`。
-4. **保持这个桥窗口一直打开**，不要关闭。命令行手动启动方式（排查问题时用）：
+> **不需要端口、不需要设置 MT5 WebRequest 白名单**：EA 与本机桥通过 MT5 的 `Common\Files\ai_v2_classic\` 目录里的 JSON 文件通信，桥只读取本机 `config\deepseek_config.json`。
 
-```bat
-cd /d windows所在文件夹
-windows\bridge_classic.exe
-```
+### 4. 挂图后检查面板
+EA 拖到图表后，图表**左上角**会出现状态文字（`Comment` 面板）：
+- 桥 / Key 状态：应显示「桥在线 / Key 已加载」；
+- 最新信号、持仓与浮盈、SL/TP、复盘锁、今日盈亏、连亏数。
 
-> 模型等其它配置项保留示例默认值即可；如果未来 DeepSeek 更新模型名，可自行修改 `config/deepseek_config.json` 中的 `model` 字段，无需重新下载程序。
+如果显示桥不在线或 Key 未加载：检查桥窗口是否在运行、`windows\config\deepseek_config.json` 是否填了真实 Key。
 
-### 3. 挂图与面板检查
+### 5. 在模拟账户开启交易测试
+1. 在图表上双击 EA（或右键 → 属性 → 输入参数），参数名称都是**中文**（例如「允许自动交易（总开关，默认关闭）」「允许实盘账户开单（false=拒绝实盘）」「固定开仓手数」等）。
+2. 默认 `EnableTrading=false`（不交易）、`AllowRealAccount=false`（实盘账户拒绝开单）。
+3. 确认模拟账户后把 **`EnableTrading`** 改为 `true`，观察开单、硬 SL/TP、止损复盘、面板刷新。
+4. **不要**在没测试前把 `AllowRealAccount` 改成 `true`；若以后确实要在实盘使用，需同时把 `EnableTrading=true` 且 `AllowRealAccount=true`，风险自负。
 
-1. EA 拖到图表后，在「输入参数」里确认：`EnableTrading=false`（默认，先观察）、`AllowRealAccount=false`。
-2. 看图表左上角状态面板（`Comment` 文字），应显示：
-   - 桥 / Key 状态：桥在线、Key 已加载；
-   - 最新信号、持仓与浮盈、SL/TP、复盘锁、今日盈亏、连亏数。
-3. 如果面板显示桥不在线或 Key 未加载，先检查桥窗口是否还在运行、`windows\config\deepseek_config.json` 是否填了 API Key。
-
-### 4. 在模拟账户开启交易测试
-
-确认模拟账户、面板正常后，把 EA 参数 `EnableTrading` 改为 `true`，再开始观察开单与平仓复盘。`AllowRealAccount=false` 会在实盘账户上拒绝开单；**不要**在没完成充分测试前改成 `true`。
-
-### 5. 文件位置
-
-EA 与桥通过 MT5 的共享目录通信（一般自动识别，无需设置）：
-
-```text
-%APPDATA%\MetaQuotes\Terminal\Common\Files\ai_v2_classic\
-```
-
-其中会有 `snapshot.json`、`decision.json`、`closed_trade.json`、`review_ack.json`、`bridge_status.json` 等文件。若你的 MT5 数据目录不在此处，可在启动桥前设置环境变量 `MT5_COMMON_FILES` 指向实际的 `Common\Files` 目录。
-
----
-
-## 三、macOS 安装与运行
-
-> 当前 `mac/` 下的 `bridge_classic` 是 **Apple Silicon（arm64）** 可执行文件，适用于 Apple Silicon Mac；打包时未签名，首次打开可能被 Gatekeeper 拦截。
-
-### 1. 安装 EA
-
-1. 打开 Mac 版 MT5 并登录**模拟账户**，打开 `XAUUSD` 图表。
-2. 在 MT5 菜单选择「**文件 → 打开数据文件夹**」，进入 `MQL5/Experts`（Mac 版 MT5 一般位于 `~/Library/Application Support/net.metaquotes.wine.metatrader5/drive_c/Program Files/MetaTrader 5/MQL5/Experts`，用菜单打开最稳妥）。
-3. 把 `mac/XAUUSD_Single_Classic_EA.ex5` 复制进去，然后在 MT5「导航器」右键「刷新」，再拖到 XAUUSD 图表。
-
-### 2. 配置 API Key
-
-1. 用文本编辑器打开 `mac/config/deepseek_config.json`（若不存在，把 `mac/config/deepseek_config.example.json` 复制并改名为 `deepseek_config.json`）。
-2. 把 `"api_key"` 的值改成你自己的 DeepSeek API Key，保存。
-3. 也可以直接双击 `mac/start_bridge.command`，首次会自动生成配置并用文本编辑打开，填好保存后再运行一次。
-
-### 3. 启动本机 AI 桥
-
-- 在 Finder 里进入 `mac` 文件夹，双击 `start_bridge.command`；或在终端执行：
-
-```bash
-cd mac所在文件夹
-chmod +x bridge_classic start_bridge.command
-./bridge_classic
-```
-
-- 如果提示「无法打开，因为来自身份不明的开发者」：在 Finder 中**右键点击文件 → 打开 → 仍要打开**，或在终端执行：
-
-```bash
-xattr -dr com.apple.quarantine .
-```
-
-- 保持终端/桥窗口运行，不要关闭。桥会自动查找 Mac 版 MT5 的共享目录：
-
-```text
-~/Library/Application Support/net.metaquotes.wine.metatrader5/drive_c/users/user/AppData/Roaming/MetaQuotes/Terminal/Common/Files/ai_v2_classic/
-```
-
-如果你的 MT5 共享目录位置不同，可在启动前设置 `MT5_COMMON_FILES` 环境变量，或在终端用 `--io-dir`/`--ai-dir` 指定目录（其他参数见 `--help`）。
-
-### 4. 挂图与开启测试
-
-同 Windows：先在输入参数保持 `EnableTrading=false`、`AllowRealAccount=false` 观察面板（桥在线、Key 已加载、信号/持仓/复盘锁等），确认模拟账户后再把 `EnableTrading` 改为 `true`。
+### 6. Windows 数据库在哪、怎么看
+- 路径：`01_Classic\windows\data\memory.db`（与 `windows\bridge_classic.exe` 同级目录下的 `data` 文件夹）。
+- 发布包已内置该文件（已初始化表结构、**0 条记录**）；桥启动后直接使用；若你删除了它，桥启动时会自动重建空库。
+- 用 **DB Browser for SQLite** 打开，或命令行：
+  ```bat
+  sqlite3 windows\data\memory.db "select * from trades;"
+  sqlite3 windows\data\memory.db "select * from lessons;"
+  ```
+- 只有**止损（SL）**平仓后的复盘结果会写入这个库；止盈及其它平仓不写库。
+- 它**不在 MT5 的 Common 目录里**：Common 目录（`%APPDATA%\MetaQuotes\Terminal\Common\Files\ai_v2_classic\`）里只是 EA 与桥交换的 `snapshot.json`、`decision.json`、`closed_trade.json`、`review_ack.json`、`bridge_status.json` 等 JSON 文件。
 
 ---
 
-## 四、账户币种支持
+## 三、macOS 安装与运行（一步步）
 
-本版本支持 **USD** 与 **USC（美分账户）**：所有金额类参数（`MaxDailyLossUSD`、`MaxSlUSD` 等）仍按**美元**填写，桥与 EA 会在 USC 账户上自动按 **1 USD = 100 USC** 换算（例如 50 美元本金 = 5000 USC）。其它币种账户会被 EA 拒绝交易。
+> `mac/` 下的 `bridge_classic` 是 **Apple Silicon（arm64）** 可执行文件；未做 Apple 公证/签名，首次打开可能被 Gatekeeper 拦截。Intel Mac 不能直接运行该 arm64 程序。
+
+### 1. 解压并放好文件夹
+解压到例如 `~/DeepSeek_EA/01_Classic/`（保留 `config` 与 `data` 文件夹）。
+
+### 2. 安装 EA 到 MT5
+1. 打开 Mac 版 **MetaTrader 5**，登录**模拟账户**，打开 **XAUUSD** 图表。
+2. MT5 菜单「**文件 → 打开数据文件夹**」，进入 `MQL5/Experts`（Mac 版 MT5 通常位于 `~/Library/Application Support/net.metaquotes.wine.metatrader5/drive_c/Program Files/MetaTrader 5/MQL5/Experts`，用菜单打开最稳妥）。
+3. 把 `mac/XAUUSD_Single_Classic_EA.ex5` 复制进去。
+4. 回到 MT5「导航器」右键「刷新」，把 `XAUUSD_Single_Classic_EA.ex5` 拖到 XAUUSD 图表。
+
+### 3. 配置 API Key
+1. 双击 `mac/start_bridge.command`。首次会自动从 `config/deepseek_config.example.json` 复制生成 `config/deepseek_config.json` 并用文本编辑器打开。
+2. 把 `"api_key"` 改成你自己的 DeepSeek API Key，保存并关闭编辑器。
+3. 再次双击 `mac/start_bridge.command`（或在终端运行 `./bridge_classic`），**保持终端/桥窗口一直开着**。
+4. 若双击提示「无法打开，因为来自身份不明的开发者」：
+   - Finder 里**右键点击 `start_bridge.command` / `bridge_classic` → 打开 → 仍要打开**；
+   - 或在终端执行：
+     ```bash
+     cd 你的解压目录/01_Classic/mac
+     xattr -dr com.apple.quarantine .
+     chmod +x bridge_classic start_bridge.command
+     ./start_bridge.command
+     ```
+5. 如果终端提示配置文件错误：确认 `mac/config/deepseek_config.json` 存在且已把 `api_key` 换成真实 Key。
+
+### 4. 挂图与检查面板
+同 Windows：图表左上角应显示「桥在线 / Key 已加载」、最新信号、持仓、SL/TP、复盘锁、今日盈亏、连亏数；默认 `EnableTrading=false`、`AllowRealAccount=false`，模拟账户测试时把 `EnableTrading` 改为 `true`。
+
+### 5. 文件目录与容错
+- 桥会自动查找 Mac 版 MT5 的共享目录：
+  ```text
+  ~/Library/Application Support/net.metaquotes.wine.metatrader5/drive_c/users/user/AppData/Roaming/MetaQuotes/Terminal/Common/Files/ai_v2_classic/
+  ```
+- 如果你的 MT5 数据目录不同，可在启动前设置环境变量 `MT5_COMMON_FILES` 指向实际 `Common/Files` 目录，或在终端使用 `--io-dir`/`--ai-dir`（具体参数可运行 `bridge_classic --help`）。
+
+### 6. macOS 数据库在哪、怎么看
+- 路径：`01_Classic/mac/data/memory.db`（与 `mac/bridge_classic` 同级目录下的 `data` 文件夹）。
+- 发布包已内置初始化好的空库（0 条记录）；桥启动直接使用；删除后启动桥会自动重建。
+- 查看方式：用 DB Browser for SQLite 打开，或在终端：
+  ```bash
+  cd 你的解压目录/01_Classic/mac
+  sqlite3 data/memory.db ".tables"
+  sqlite3 data/memory.db "select * from trades;"
+  ```
+- 同样只有**止损（SL）**平仓复盘会写入；它与 MT5 Common 目录里的 JSON 通信文件不是同一个位置。
+
+---
+
+## 四、参数与账户说明
+
+- **账户币种**：支持 `USD` 与 `USC`（美分账户）；所有金额类参数按**美元**填写，程序在 USC 账户自动按 1 USD = 100 USC 换算。其它币种账户会被拒绝开单。
+- **常用中文参数**（EA 属性 → 输入参数）：
+  - `允许自动交易（总开关，默认关闭）` / `允许实盘账户开单（false=拒绝实盘）`
+  - `固定开仓手数（一单一结）` / `最大单笔手数上限`
+  - `最小止损距离（美元价格，≥2.5）` / `最大止损距离（美元价格，≤8.0）` / `最小盈亏比（≥1.2）`
+  - `单日最大亏损（美元，触发后当天停手）` / `最大连续亏损单数（触发冷却）` / `连亏后冷却时间`
+  - `最大点差（点 / 美元）`、`最大入场滑点偏离（美元）`、`AI信号最大有效期（秒）`、`行情快照写入间隔（秒）`
+  - `启用美国高影响新闻过滤`、`新闻公布前/后禁开（分钟）`、`启用每日禁开时段`
+  - 03 版另有：`最短持仓时间（秒，期间禁止AI提前平仓）`、`最大允许滑点（点）`
+- **交易时段门禁说明**：01/03 版优先按经纪商交易时段表判断开仓；如果经纪商不提供时段表（例如部分 `XAUUSD.c` 美分账户），仅当品种交易模式为 `FULL` 且报价有效、新鲜（≤29 秒）时回退放行；有明确时段表且当前不在时段内的仍会拦截。
 
 ---
 
@@ -143,15 +172,17 @@ xattr -dr com.apple.quarantine .
 
 | 现象 | 排查 |
 | :--- | :--- |
-| 双击桥窗口一闪而过 / 提示配置文件错误 | 确认 `config/deepseek_config.json` 存在且已把 `api_key` 换成自己的真实 Key（不是 `YOUR_DEEPSEEK_API_KEY` 或空字符串）；在终端/命令行运行可看到具体提示 |
-| 面板显示桥不在线或 Key 未加载 | 确认桥程序正在运行且窗口没关；确认配置文件名是 `deepseek_config.json`（不是 `.example.json`）；确认 EA 与桥版本对应同一个文件夹 |
-| 无法把 `.ex5` 拖进图表 / 找不到 EA | 必须先把 `.ex5` 文件复制进 MT5 的 `MQL5/Experts` 目录，再在导航器右键刷新；不能把文件内容粘贴到图表 |
-| MT5 提示不允许交易 / EA 不下单 | 先确认是模拟账户；EA 默认 `EnableTrading=false`，在参数里改为 `true`；实盘账户默认会被 `AllowRealAccount=false` 拒绝 |
-| Windows 提示未知发布者 / SmartScreen | 点击「更多信息 → 仍要运行」；这是未签名程序的正常提示 |
-| macOS 提示无法打开 | 右键 → 打开；或终端执行 `xattr -dr com.apple.quarantine .` |
-| 一直不产生信号 | 检查桥窗口是否报 API 错误、Key 是否有效/有余额、当前是否在新闻过滤/禁开时段/连亏冷却，以及面板上的状态 |
+| 双击桥一闪而过 / 提示配置文件错误 | 确认 `config` 里的 `deepseek_config.json` 已存在且 `api_key` 是真实 Key；在命令行/终端运行可看具体报错 |
+| 面板显示桥不在线或 Key 未加载 | 桥窗口是否还开着；配置文件名是否为 `deepseek_config.json`（不是 `.example.json`）；EA 与桥是否来自同一个版本文件夹 |
+| `.ex5` 拖不进图表 / 找不到 EA | 必须先把 `.ex5` 复制到 MT5 的 `MQL5/Experts` 目录，再在导航器右键「刷新」；不能把文件内容粘贴到图表 |
+| EA 不下单 | 确认是模拟账户；默认 `EnableTrading=false`，需在输入参数里改为 `true`；检查是否被新闻过滤/禁开时段/连亏冷却/点差过滤拦截 |
+| 日志反复出现 `trade_session_block` | 旧版 EA 在无时段表时可能误判休市；v1.0.6 起已修复（仅 `SYMBOL_TRADE_MODE_FULL` + 有效新鲜报价回退，且 01 日志去重）；若仍有，检查交易模式是否非 FULL 或报价过期 |
+| 数据库文件不见了 | 看本版本桥程序同级的 `data/memory.db`（不在 MT5 Common 目录）；删除后启动桥会自动重建空库 |
+| Windows 提示未知发布者 / SmartScreen | 点「更多信息 → 仍要运行」（未签名程序正常提示） |
+| macOS 提示无法打开 | 右键 → 打开，或 `xattr -dr com.apple.quarantine .` |
+| 一直没信号 | 检查桥终端输出、API Key 是否有额度、EMA 方向是否一致（不一致会 HOLD）、新闻/禁开时段/连亏冷却/点差过滤等 |
 
-更多风险与 API Key 保管事项见 [../RISK_AND_SECURITY.md](../RISK_AND_SECURITY.md)。
+更多风险说明：[../RISK_AND_SECURITY.md](../RISK_AND_SECURITY.md)；数据库详细说明：[../DATABASE.md](../DATABASE.md)；许可：[../LICENSE](../LICENSE)。
 
 ---
 
