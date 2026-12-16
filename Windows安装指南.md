@@ -1,9 +1,9 @@
 # Windows 安装与运行指南（三版本通用）
 
 > [!CAUTION]
-> 请先在**模拟账户**验证后再考虑实盘。EA 默认 `EnableTrading=false`（不交易）、`AllowRealAccount=false`（实盘拒绝开单）。使用前请阅读 [RISK_AND_SECURITY.md](RISK_AND_SECURITY.md)、[DATABASE.md](DATABASE.md) 与 [LICENSE](LICENSE)。
+> 请先在**模拟账户**验证后再考虑实盘。EA 默认 `EnableTrading=false`（不交易）、`AllowRealAccount=false`（实盘拒绝开单）。使用前请阅读 [风险与安全.md](风险与安全.md)、[数据库说明.md](数据库说明.md) 与 [LICENSE](LICENSE)。
 
-本指南适用于 Windows 10/11 + MetaTrader 5。三个版本安装方式相同，只是文件名、魔术号与桥程序名不同；每个版本文件夹内的 `README.md` 也有同样的分步说明。
+本指南适用于 Windows 10/11 + MetaTrader 5。三个版本安装方式相同，只是文件名、魔术号与桥程序名不同；每个版本文件夹内的 `使用说明.md` 也有同样的分步说明。
 
 ---
 
@@ -84,7 +84,7 @@
   sqlite3 D:\DeepSeek_EA\01_Classic\windows\data\memory.db ".tables"
   sqlite3 D:\DeepSeek_EA\01_Classic\windows\data\memory.db "select * from trades;"
   ```
-- 它与 EA↔桥通信目录不同：EA 和桥交换的 `snapshot.json`、`decision.json`、`closed_trade.json`、`review_ack.json`、`bridge_status.json` 等 JSON 文件现在放在**每个 MT5 终端自己的本地 `MQL5\Files\ai_v2_*\`**（Windows 通常 `%APPDATA%\MetaQuotes\Terminal\<终端实例ID>\MQL5\Files\ai_v2_*\`），不再使用共享 `Common\Files`。桥会自动发现本机所有 MT5 终端的 `MQL5\Files` 并逐个终端独立处理，多个终端/账户同时运行也不会抢同一份 `snapshot.json`。如果 MT5 是便携/自定义数据目录未被自动发现，可在启动桥前设置环境变量 `MT5_TERMINAL_FILES` 指向该终端的 `MQL5\Files` 目录（或使用 `--io-dir`/`--ai-dir`）。详见 [DATABASE.md](DATABASE.md) 与 [DATABASE_CONNECT.md](DATABASE_CONNECT.md)（数据库连接与检查方法）。
+- 它与 EA↔桥通信目录不同：EA 和桥交换的 `snapshot.json`、`decision.json`、`closed_trade.json`、`review_ack.json`、`bridge_status.json` 等 JSON 文件现在放在**每个 MT5 终端自己的本地 `MQL5\Files\ai_v2_*\`**（Windows 通常 `%APPDATA%\MetaQuotes\Terminal\<终端实例ID>\MQL5\Files\ai_v2_*\`），不再使用共享 `Common\Files`。桥会自动发现本机所有 MT5 终端的 `MQL5\Files` 并逐个终端独立处理，多个终端/账户同时运行也不会抢同一份 `snapshot.json`。如果 MT5 是便携/自定义数据目录未被自动发现，可在启动桥前设置环境变量 `MT5_TERMINAL_FILES` 指向该终端的 `MQL5\Files` 目录（或使用 `--io-dir`/`--ai-dir`）。详见 [数据库说明.md](数据库说明.md) 与 [数据库连接与检查.md](数据库连接与检查.md)（数据库连接与检查方法）。
 
 ---
 
@@ -120,4 +120,4 @@
 | 日志只有 EA loaded，没有任何下单/拒单日志 | 先确认点的是「专家」页；然后确认该 MT5 终端对应的 `MQL5\Files\ai_v2_*` 有最新 `snapshot.json`、桥窗口正在运行且显示匹配的终端路径；每个 MT5 终端都需要复制新版 `.ex5` 并重新拖到图表，且不要同时开着旧版桥 |
 | SmartScreen 提示未知发布者 | 点「更多信息 → 仍要运行」；未签名程序的正常提示 |
 
-更多内容见各版本 `README.md`、[DATABASE.md](DATABASE.md)、[RISK_AND_SECURITY.md](RISK_AND_SECURITY.md)。
+更多内容见各版本 `使用说明.md`、[数据库说明.md](数据库说明.md)、[风险与安全.md](风险与安全.md)。
