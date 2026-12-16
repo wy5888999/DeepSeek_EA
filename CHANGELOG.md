@@ -4,6 +4,19 @@
 
 ---
 
+## v1.2.0 — 2026-12-16
+
+### 修复不下单：入场参考价/止损缓冲、拒单日志与阈值调整
+
+- **01 版桥参考价修正**：01 版开仓参考价由中间价改为执行侧（BUY 用 ask、SELL 用 bid），避免与 EA 的实价滑点/风险校验口径不一致导致 `entry_drift_limit` 或风险校验拒单。
+- **SL/TP 预留入场滑点缓冲（三版桥）**：`atr_stop_prices` 的最小止损余量从 0.2 USD 提高到 1.2 USD（在 `MinSlUSD` 基础上），这样在允许的入场滑点（预设 1.0 USD）内，实价相对 SL/TP 的距离仍保持在 `MinSlUSD~MaxSlUSD` 之间，不再因价格正常波动触发 `risk_reward_or_stop_level` 拒单。
+- **02 / 03 版拒单日志**：不再静默拦截，每个 `decision_id` 只打印一次拒绝原因（`spread_limit`、`entry_drift_limit`、`news_filter_calendar_unavailable`、`news_filter_block`、`trade_session_block`、`review_lock`、`position_or_order_open`、`loss_cooldown`、`daily_loss_limit`、`risk_reward_or_stop_level` 等）；01 版日志补充实际点差/滑点/风险数值。
+- **默认点差上限放宽**：三版 EA 默认 `MaxSpreadUSD` 由 0.50 调到 0.80；本机 50USD 预设同步更新为 `MaxSpreadPoints=80`、`MaxSpreadUSD=0.80`、`MaxEntryDriftUSD=1.0`。
+- **原子写入临时文件唯一化**：三版 EA 的临时文件名加上 tick 后缀，减少同一目录下多实例写入时的 `.tmp` 冲突，并保留 `FileMove` 失败时的直接写入回退。
+- 三版 EA 重新编译（0 errors / 0 warnings）；三版 Win/Mac 桥重新打包；单测 01 25/25、02 28/28、03 25/25。
+
+---
+
 ## v1.1.0 — 2026-12-16
 
 ### 彻底去掉共享文件：每个 MT5 终端独立本地 `MQL5\Files`

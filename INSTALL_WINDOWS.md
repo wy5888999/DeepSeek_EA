@@ -112,6 +112,12 @@
 | EA 不下单 | 确认模拟账户且 `EnableTrading=true`；检查是否在新闻过滤、禁开时段、连亏冷却、点差过滤中；EMA 方向不一致时为 HOLD |
 | 日志反复 `trade_session_block` | 旧版在无交易时段表时误判休市；升级 v1.0.6+（仅 `SYMBOL_TRADE_MODE_FULL` + 有效新鲜报价 ≤29 秒回退，01 日志去重）；仍出现则检查交易模式或报价是否超时 |
 | 数据库找不到 | 在 `windows\data\memory.db`（不在 MT5 通信目录；本地 MQL5\Files 只放 JSON 通信文件）；删除后启动桥会自动重建 |
+| 日志出现 `拒绝信号 ...: spread_limit(spread=... max=...)` | 当前点差超过 `MaxSpreadUSD`；默认已改为 0.80，实盘剧烈波动时可在预设/输入参数里适度放宽（如 1.0），不要设得过大 |
+| 日志出现 `拒绝信号 ...: entry_drift_limit(drift=... max=...)` | 桥生成信号到 EA 下单之间价格波动超过 `MaxEntryDriftUSD`；默认/新预设为 1.0（旧预设 0.5 太容易拒单），可适度调到 1.5 但不要过大 |
+| 日志出现 `拒绝信号 ...: risk_reward_or_stop_level` | 实价与决策价偏离导致 SL/TP 距离/盈亏比不满足约束；v1.2.0 已为 SL/TP 预留 1.2 USD 缓冲，请确认 EA 和桥都换成了新版 |
+| 日志出现 `拒绝信号 ...: news_filter_calendar_unavailable` | MT5 取不到经济日历数据；等日历加载/检查终端联网，或临时把 `UseNewsFilter` 设为 `false` 再测试 |
+| 日志出现 `拒绝信号 ...: review_lock / position_or_order_open / loss_cooldown / daily_loss_limit` | 分别表示还在等上一单复盘解锁、已有持仓或挂单、连亏冷却中、或达到单日最大亏损，属正常风控 |
+| 日志只有 EA loaded，没有任何下单/拒单日志 | 先确认点的是「专家」页；然后确认该 MT5 终端对应的 `MQL5\Files\ai_v2_*` 有最新 `snapshot.json`、桥窗口正在运行且显示匹配的终端路径；每个 MT5 终端都需要复制新版 `.ex5` 并重新拖到图表，且不要同时开着旧版桥 |
 | SmartScreen 提示未知发布者 | 点「更多信息 → 仍要运行」；未签名程序的正常提示 |
 
 更多内容见各版本 `README.md`、[DATABASE.md](DATABASE.md)、[RISK_AND_SECURITY.md](RISK_AND_SECURITY.md)。
