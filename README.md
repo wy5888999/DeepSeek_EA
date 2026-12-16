@@ -14,6 +14,7 @@
 | [**INSTALL_WINDOWS.md**](INSTALL_WINDOWS.md) | Windows 安装与运行完整步骤（含数据库位置） |
 | [**INSTALL_MAC.md**](INSTALL_MAC.md) | macOS 安装与运行完整步骤（含数据库位置） |
 | [**DATABASE.md**](DATABASE.md) | **数据库在哪、表结构、何时写入、如何查看/备份** |
+| [**DATABASE_CONNECT.md**](DATABASE_CONNECT.md) | **如何用 DB Browser / sqlite3 / Python 打开数据库并验证连接成功** |
 | [**VERSIONS.md**](VERSIONS.md) | 三个版本的区别与选择建议 |
 | [**RISK_AND_SECURITY.md**](RISK_AND_SECURITY.md) | API Key 安全与实盘风险 |
 | [CHANGELOG.md](CHANGELOG.md) | 版本更新记录 |

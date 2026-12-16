@@ -4,6 +4,12 @@
 
 ---
 
+## 文档更新 — 2026-12-16
+
+- 新增 **`DATABASE_CONNECT.md`**：说明 SQLite 本地数据库没有服务器地址/端口/连接串；完整给出 DB Browser for SQLite、`sqlite3` 命令行、Python `sqlite3`、DBeaver/VS Code 等打开方式，以及如何用 `PRAGMA integrity_check`、表清单和行数查询验证连接/读取成功，并附常见报错排查。二进制与 v1.2.0 相同。
+
+---
+
 ## v1.2.0 — 2026-12-16
 
 ### 修复不下单：入场参考价/止损缓冲、拒单日志与阈值调整
