@@ -50,7 +50,7 @@
    cd /d D:\DeepSeek_EA\01_Classic\windows
    bridge_classic.exe
    ```
-5. 不需要配置任何端口，也不需要 MT5 WebRequest 白名单——EA 与本机桥通过 MT5 `Common\Files\ai_v2_*\` 里的 JSON 文件通信，桥只读取本机 `config\deepseek_config.json` 里的 Key。
+5. 不需要配置任何端口，也不需要 MT5 WebRequest 白名单——EA 与本机桥通过**该 MT5 终端自己的本地 `MQL5\Files\ai_v2_*\`** 目录里的 JSON 文件通信（不再使用共享 `Common\Files`），桥只读取本机 `config\deepseek_config.json` 里的 Key。多个 MT5 终端/账户可以同时运行同一个版本：每个终端读写自己的 `MQL5\Files`，桥会自动发现所有终端并逐个处理。
 
 配置示例（真实 Key 只填在你本机 `deepseek_config.json`，不要放回 `.example` 或发给别人）：
 ```json
@@ -84,7 +84,7 @@
   sqlite3 D:\DeepSeek_EA\01_Classic\windows\data\memory.db ".tables"
   sqlite3 D:\DeepSeek_EA\01_Classic\windows\data\memory.db "select * from trades;"
   ```
-- 它**不在 MT5 的 `Common\Files\ai_v2_*` 目录里**：那个目录只存放 EA 和桥交换的 `snapshot.json`、`decision.json`、`closed_trade.json`、`review_ack.json`、`bridge_status.json` 等通信文件。若你的 MT5 数据目录特殊，可在启动桥前设置环境变量 `MT5_COMMON_FILES` 指向实际 `Common\Files` 路径。详见 [DATABASE.md](DATABASE.md)。
+- 它与 EA↔桥通信目录不同：EA 和桥交换的 `snapshot.json`、`decision.json`、`closed_trade.json`、`review_ack.json`、`bridge_status.json` 等 JSON 文件现在放在**每个 MT5 终端自己的本地 `MQL5\Files\ai_v2_*\`**（Windows 通常 `%APPDATA%\MetaQuotes\Terminal\<终端实例ID>\MQL5\Files\ai_v2_*\`），不再使用共享 `Common\Files`。桥会自动发现本机所有 MT5 终端的 `MQL5\Files` 并逐个终端独立处理，多个终端/账户同时运行也不会抢同一份 `snapshot.json`。如果 MT5 是便携/自定义数据目录未被自动发现，可在启动桥前设置环境变量 `MT5_TERMINAL_FILES` 指向该终端的 `MQL5\Files` 目录（或使用 `--io-dir`/`--ai-dir`）。详见 [DATABASE.md](DATABASE.md)。
 
 ---
 
@@ -111,7 +111,7 @@
 | `.ex5` 拖不进图表 / 找不到 EA | 先复制进 MT5 数据文件夹的 `MQL5\Experts`，再在导航器右键「刷新」；不能把文件内容粘贴到图表 |
 | EA 不下单 | 确认模拟账户且 `EnableTrading=true`；检查是否在新闻过滤、禁开时段、连亏冷却、点差过滤中；EMA 方向不一致时为 HOLD |
 | 日志反复 `trade_session_block` | 旧版在无交易时段表时误判休市；升级 v1.0.6+（仅 `SYMBOL_TRADE_MODE_FULL` + 有效新鲜报价 ≤29 秒回退，01 日志去重）；仍出现则检查交易模式或报价是否超时 |
-| 数据库找不到 | 在 `windows\data\memory.db`（不在 MT5 Common 目录）；删除后启动桥会自动重建 |
+| 数据库找不到 | 在 `windows\data\memory.db`（不在 MT5 通信目录；本地 MQL5\Files 只放 JSON 通信文件）；删除后启动桥会自动重建 |
 | SmartScreen 提示未知发布者 | 点「更多信息 → 仍要运行」；未签名程序的正常提示 |
 
 更多内容见各版本 `README.md`、[DATABASE.md](DATABASE.md)、[RISK_AND_SECURITY.md](RISK_AND_SECURITY.md)。

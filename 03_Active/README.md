@@ -11,7 +11,7 @@
 | EA 文件 | `XAUUSD_Single_Active_EA.ex5` |
 | 本机桥 | Windows `bridge_active.exe` / macOS `bridge_active`（Apple Silicon arm64） |
 | 魔术号 | `203` |
-| EA↔桥 文件目录 | MT5 `Common\Files\ai_v2_active\`（自动识别，无需手动设置） |
+| EA↔桥 文件目录 | MT5 本地数据目录 `MQL5\Files\ai_v2_active\`（每个终端独立；桥自动发现，无需手动设置） |
 | 数据库 | 本版本平台文件夹下 `data\memory.db`（Windows）或 `data/memory.db`（macOS） |
 | 模型使用 | DeepSeek `deepseek-v4-pro`（thinking 开），用于**持仓中途管理**和**止损平仓复盘**；开仓方向与 SL/TP 由桥本地按 EMA + ATR 生成。 |
 
@@ -73,7 +73,7 @@
      ```
 5. 模型等其它配置保持示例默认即可；以后 DeepSeek 更新模型名时，直接修改 `config\deepseek_config.json` 里的 `model` 字段，不需要重新下载程序。
 
-> **不需要端口、不需要设置 MT5 WebRequest 白名单**：EA 与本机桥通过 MT5 的 `Common\Files\ai_v2_active\` 目录里的 JSON 文件通信，桥只读取本机 `config\deepseek_config.json`。
+> **不需要端口、不需要设置 MT5 WebRequest 白名单**：EA 与本机桥通过该 MT5 终端自己的本地 `MQL5\Files\ai_v2_active\` 目录里的 JSON 文件通信（不再使用共享 `Common\Files`），桥只读取本机 `config\deepseek_config.json`。多个 MT5 终端/账户可同时运行同一个版本，桥会自动发现本机所有终端目录并逐个独立处理。
 
 ### 4. 挂图后检查面板
 EA 拖到图表后，图表**左上角**会出现状态文字（`Comment` 面板）：
@@ -97,7 +97,7 @@ EA 拖到图表后，图表**左上角**会出现状态文字（`Comment` 面板
   sqlite3 windows\data\memory.db "select * from lessons;"
   ```
 - 只有**止损（SL）**平仓后的复盘结果会写入这个库；止盈及其它平仓不写库。
-- 它**不在 MT5 的 Common 目录里**：Common 目录（`%APPDATA%\MetaQuotes\Terminal\Common\Files\ai_v2_active\`）里只是 EA 与桥交换的 `snapshot.json`、`decision.json`、`closed_trade.json`、`review_ack.json`、`bridge_status.json` 等 JSON 文件。
+- 它**不在 MT5 通信目录里**：EA 与桥交换的 `snapshot.json`、`decision.json`、`closed_trade.json`、`review_ack.json`、`bridge_status.json` 等 JSON 文件现在放在**该终端自己的本地 `MQL5\Files\ai_v2_active\`**（Windows 通常 `%APPDATA%\MetaQuotes\Terminal\<终端实例ID>\MQL5\Files\ai_v2_active\`），不再使用共享 `Common\Files`。桥会自动发现本机所有 MT5 终端并对每个终端分别处理。
 
 ---
 
@@ -135,9 +135,10 @@ EA 拖到图表后，图表**左上角**会出现状态文字（`Comment` 面板
 ### 5. 文件目录与容错
 - 桥会自动查找 Mac 版 MT5 的共享目录：
   ```text
-  ~/Library/Application Support/net.metaquotes.wine.metatrader5/drive_c/users/user/AppData/Roaming/MetaQuotes/Terminal/Common/Files/ai_v2_active/
+  ~/Library/Application Support/net.metaquotes.wine.metatrader5/drive_c/Program Files/MetaTrader 5/MQL5/Files/ai_v2_active/
+  （标准 Wine 终端：~/Library/Application Support/net.metaquotes.wine.metatrader5/drive_c/users/user/AppData/Roaming/MetaQuotes/Terminal/<终端实例ID>/MQL5/Files/ai_v2_active/）
   ```
-- 如果你的 MT5 数据目录不同，可在启动前设置环境变量 `MT5_COMMON_FILES` 指向实际 `Common/Files` 目录，或在终端使用 `--io-dir`/`--ai-dir`（具体参数可运行 `bridge_active --help`）。
+- 每个 MT5 终端实例都读写自己本地 `MQL5/Files/ai_v2_active/`，互不共享；桥会自动扫描本机所有终端目录并逐个处理。如果 MT5 是便携/自定义数据目录未被自动发现，可在启动前设置环境变量 `MT5_TERMINAL_FILES` 指向该终端的 `MQL5/Files` 目录，或在终端使用 `--io-dir`/`--ai-dir`（具体参数可运行 `bridge_active --help`）。
 
 ### 6. macOS 数据库在哪、怎么看
 - 路径：`03_Active/mac/data/memory.db`（与 `mac/bridge_active` 同级目录下的 `data` 文件夹）。
@@ -148,7 +149,7 @@ EA 拖到图表后，图表**左上角**会出现状态文字（`Comment` 面板
   sqlite3 data/memory.db ".tables"
   sqlite3 data/memory.db "select * from trades;"
   ```
-- 同样只有**止损（SL）**平仓复盘会写入；它与 MT5 Common 目录里的 JSON 通信文件不是同一个位置。
+- 同样只有**止损（SL）**平仓复盘会写入；它与 MT5 本地 MQL5/Files 里的 JSON 通信文件不是同一个位置。
 
 ---
 
@@ -176,7 +177,7 @@ EA 拖到图表后，图表**左上角**会出现状态文字（`Comment` 面板
 | `.ex5` 拖不进图表 / 找不到 EA | 必须先把 `.ex5` 复制到 MT5 的 `MQL5/Experts` 目录，再在导航器右键「刷新」；不能把文件内容粘贴到图表 |
 | EA 不下单 | 确认是模拟账户；默认 `EnableTrading=false`，需在输入参数里改为 `true`；检查是否被新闻过滤/禁开时段/连亏冷却/点差过滤拦截 |
 | 日志反复出现 `trade_session_block` | 旧版 EA 在无时段表时可能误判休市；v1.0.6 起已修复（仅 `SYMBOL_TRADE_MODE_FULL` + 有效新鲜报价回退，且 01 日志去重）；若仍有，检查交易模式是否非 FULL 或报价过期 |
-| 数据库文件不见了 | 看本版本桥程序同级的 `data/memory.db`（不在 MT5 Common 目录）；删除后启动桥会自动重建空库 |
+| 数据库文件不见了 | 看本版本桥程序同级的 `data/memory.db`（不在 MT5 通信目录）；删除后启动桥会自动重建空库 |
 | Windows 提示未知发布者 / SmartScreen | 点「更多信息 → 仍要运行」（未签名程序正常提示） |
 | macOS 提示无法打开 | 右键 → 打开，或 `xattr -dr com.apple.quarantine .` |
 | 一直没信号 | 检查桥终端输出、API Key 是否有额度、EMA 方向是否一致（不一致会 HOLD）、新闻/禁开时段/连亏冷却/点差过滤等 |

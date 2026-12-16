@@ -11,7 +11,7 @@
 | 对比项 | 01_Classic 经典硬止盈止损复盘版 | 02_Hybrid 快慢双层过滤复盘版 | 03_Active AI 全程盯盘接管复盘版 |
 | :--- | :--- | :--- | :--- |
 | 定位 | 最简基线版，归因最干净 | 加本地前置过滤的稳健版 | 带 AI 持仓中途管理的主动版 |
-| 信号目录（MT5 Common/Files 下） | `ai_v2_classic` | `ai_v2_hybrid` | `ai_v2_active` |
+| 信号目录（各 MT5 终端本地 MQL5\Files 下） | `ai_v2_classic` | `ai_v2_hybrid` | `ai_v2_active` |
 | 魔术号 | `201` | `202` | `203` |
 | EA 文件 | `XAUUSD_Single_Classic_EA.ex5` | `XAUUSD_Single_Hybrid_EA.ex5` | `XAUUSD_Single_Active_EA.ex5` |
 | 桥程序 | `bridge_classic` / `.exe` | `bridge_hybrid` / `.exe` | `bridge_active` / `.exe` |
@@ -34,7 +34,8 @@
 - **桥（大脑）负责**：读取并精简指标、计算 EMA 方向与 ATR SL/TP、写决策文件；**止损平仓**后做确定性微回测诊断并调 DeepSeek 复盘，写 `data/memory.db` 与 `review_ack.json`；03 版还负责持仓管理指令。
 - **交易时段门禁（01 / 03 版）**：优先按经纪商交易时段表（`SymbolInfoSessionTrade`）判断；经纪商未提供时段表时，仅在品种交易模式为 `SYMBOL_TRADE_MODE_FULL` 且报价有效、新鲜（≤29 秒）时回退放行；有明确时段表且不在时段内仍会拦截。01 版同一 `decision_id` 门禁日志只打印一次，拒绝信号不消费可重试。
 - **复盘与数据库规则**：只有 `exit_reason=SL` 的止损平仓会进入 DeepSeek 复盘并写入该版本的 `data/memory.db`（`trades` / `lessons` / `rules_summary`，03 另含 `manage_actions`）；止盈（TP）及其它出口不调用复盘、不写库，直接解锁下一单。
-- **数据库位置**：每个版本、每个平台各自独立：`<版本>/windows/data/memory.db`、`<版本>/mac/data/memory.db`；发布包自带初始化空库（0 条记录），桥启动即用，删除后会自动重建；不在 MT5 `Common\Files` 里。详见 [DATABASE.md](DATABASE.md)。
+- **终端文件隔离（v1.1.0 起）**：三版 EA 不再使用共享 `Common\Files`，而是读写各自 MT5 终端实例的本地 `MQL5\Files\ai_v2_<版本>\`；桥会自动发现本机所有 MT5 终端的 `MQL5\Files` 目录并对每个终端分别处理，多个 MT5 终端/账户同时运行同一个版本也不会互相覆盖 `snapshot.json`。同一个 MT5 终端内同一版本仍只挂一个 EA 实例。
+- **数据库位置**：每个版本、每个平台各自独立：`<版本>/windows/data/memory.db`、`<版本>/mac/data/memory.db`；发布包自带初始化空库（0 条记录），桥启动即用，删除后会自动重建；不在 MT5 的本地 MQL5\Files 通信目录里。详见 [DATABASE.md](DATABASE.md)。
 - **同一账户同一品种不要同时挂载多个版本**：三版各自只检查自己魔术号的持仓，同时挂会各开各的单。
 
 ---

@@ -82,11 +82,7 @@
   sqlite3 data/memory.db "select * from trades;"
   ```
   也可用 DB Browser for SQLite 打开。
-- 它与 MT5 通信文件目录不同：桥与 EA 交换的 `snapshot.json`、`decision.json`、`closed_trade.json`、`review_ack.json`、`bridge_status.json` 在
-  ```text
-  ~/Library/Application Support/net.metaquotes.wine.metatrader5/drive_c/users/user/AppData/Roaming/MetaQuotes/Terminal/Common/Files/ai_v2_*/
-  ```
-  如果你的 MT5 路径特殊，可设置环境变量 `MT5_COMMON_FILES` 指向实际 `Common/Files` 目录，或用 `--io-dir`/`--ai-dir` 参数。详见 [DATABASE.md](DATABASE.md)。
+- 它与 EA↔桥通信目录不同：桥与 EA 交换的 `snapshot.json`、`decision.json`、`closed_trade.json`、`review_ack.json`、`bridge_status.json` 现在放在**每个 MT5 终端自己的本地 `MQL5/Files/ai_v2_*`**（本机便携版通常 `~/Library/Application Support/net.metaquotes.wine.metatrader5/drive_c/Program Files/MetaTrader 5/MQL5/Files/ai_v2_*/`；标准 Wine 终端在 `~/Library/Application Support/net.metaquotes.wine.metatrader5/drive_c/users/user/AppData/Roaming/MetaQuotes/Terminal/<终端实例ID>/MQL5/Files/ai_v2_*/`），不再使用共享 `Common/Files`。桥会自动发现所有终端目录并逐个处理；如果你的 MT5 路径特殊，可设置环境变量 `MT5_TERMINAL_FILES` 指向实际的 `MQL5/Files` 目录，或用 `--io-dir`/`--ai-dir` 参数。详见 [DATABASE.md](DATABASE.md)。
 
 ---
 
@@ -111,6 +107,6 @@
 | 提示无法执行 / Permission denied | 终端执行 `chmod +x bridge_* start_bridge.command` |
 | 面板显示桥不在线 | 桥终端窗口是否还开着；确认配置文件名是 `deepseek_config.json` |
 | EA 不下单 | 模拟账户、`EnableTrading=true`；检查新闻/禁开时段/连亏冷却/点差/EMA 方向不一致 HOLD |
-| 找不到数据库 | 在 `mac/data/memory.db`，不在 MT5 Common 目录；删除后启动桥会自动重建空库 |
+| 找不到数据库 | 在 `mac/data/memory.db`，不在 MT5 通信目录（本地 MQL5/Files 只放 JSON 通信文件）；删除后启动桥会自动重建空库 |
 
 更多见各版本 `README.md`、[DATABASE.md](DATABASE.md)、[RISK_AND_SECURITY.md](RISK_AND_SECURITY.md)。

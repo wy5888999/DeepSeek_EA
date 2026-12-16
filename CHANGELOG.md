@@ -4,6 +4,18 @@
 
 ---
 
+## v1.1.0 — 2026-12-16
+
+### 彻底去掉共享文件：每个 MT5 终端独立本地 `MQL5\Files`
+
+- **不再使用共享 `Common\Files`**：三版 EA 改为读写各自 MT5 终端实例自己的本地 `MQL5\Files\ai_v2_<版本>\`（`snapshot.json`、`decision.json`、`closed_trade.json`、`review_ack.json`、`bridge_status.json` 等全部按终端独立），多个 MT5 终端/账户同时运行同一版本不会再抢同一个 `snapshot.json.tmp`，解决 `Atomic replace failed snapshot.json err=5004/5019`。
+- **桥自动发现多终端**：桥程序启动后自动扫描本机所有 MT5 终端实例的本地 `MQL5\Files` 目录（Windows `%APPDATA%\MetaQuotes\Terminal\<实例>\MQL5\Files`；Mac Wine 便携目录与标准 `Terminal\<实例>\MQL5\Files`），对每个终端独立处理各自的 `ai_v2_*` 文件；也可用环境变量 `MT5_TERMINAL_FILES` 或 `--io-dir`/`--ai-dir` 指定自定义目录。
+- **原子写入容错**：EA 在 `FileMove(..., FILE_REWRITE)` 偶发失败时回退直接写入目标文件，避免快照/状态丢失。
+- 三版 EA 重新编译（0 errors / 0 warnings）；三版 Win/Mac 桥重新打包；单测 01 25/25、02 28/28、03 25/25。
+- 文档同步更新所有通信文件路径、安装说明与多终端说明；数据库位置不变（每版 `data/memory.db`）。
+
+---
+
 ## v1.0.8 — 2026-12-16
 
 ### 文档重做：补全安装指南与数据库说明（二进制同 v1.0.7）

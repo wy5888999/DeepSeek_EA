@@ -1,4 +1,4 @@
-# DeepSeek EA · XAUUSD 一单一结 + DeepSeek 复盘（v1.0.7 公开发行二进制版）
+# DeepSeek EA · XAUUSD 一单一结 + DeepSeek 复盘（v1.1.0 公开发行二进制版）
 
 面向 **MetaTrader 5 (MT5)** 的 XAUUSD（黄金）自动交易 EA，包含 **三个独立版本**。每套版本都遵循「**一单一结 + 硬止损/硬止盈 + 止损后 DeepSeek 复盘 + SQLite 记忆库**」，随附打包好的 Windows 与 macOS 本机 AI 桥程序（**用户无需安装 Python，发布包不含任何源码**）。
 
@@ -93,6 +93,7 @@ DeepSeek_EA/
 - **开仓逻辑（v1.0.5 起）**：H1/M15 的 EMA20/50 与 EMA20 斜率一致决定方向；方向一致时由桥用 M5 ATR14 计算 SL/TP 并本地直接写单，不调用模型开仓；方向不一致直接 HOLD。
 - **复盘与数据库**：只有**止损（SL）**平仓会做确定性微回测 + DeepSeek 复盘并写入 `data/memory.db`；**止盈（TP）**、提前平仓、手动平仓等不调用复盘、不写库，桥直接写 `review_ack.json` 解锁。
 - **API Key**：放在桥的 `config/deepseek_config.json`（本机明文，不上传），不需要端口、不需要 MT5 WebRequest 白名单。不要分享该配置文件或截图。
+- **通信文件按终端独立（v1.1.0 起）**：三版 EA 不再使用所有终端共享的 `Common\Files`，而是读写各自 MT5 终端实例的本地 `MQL5\Files\ai_v2_<版本>\`；桥启动后会自动发现本机所有 MT5 终端的 `MQL5\Files` 目录并逐个终端独立处理。多个 MT5 终端/账户同时运行同一个版本也不会抢同一个 `snapshot.json`；**同一个 MT5 终端内同一版本仍只挂一张图/一个实例**。Windows 路径通常为 `%APPDATA%\MetaQuotes\Terminal\<终端实例ID>\MQL5\Files\ai_v2_*\`；Mac 便携版为 `~/Library/Application Support/net.metaquotes.wine.metatrader5/drive_c/Program Files/MetaTrader 5/MQL5/Files/ai_v2_*/`。如果 MT5 是便携/自定义数据目录未被自动发现，可在启动桥前设置环境变量 `MT5_TERMINAL_FILES` 指向该终端的 `MQL5\Files` 目录（或使用 `--io-dir`/`--ai-dir`）。
 - **模型**：DeepSeek 当前受支持模型 `deepseek-flash` / `deepseek-v4-pro`，写在配置 JSON 里，将来换模型改配置即可。
 - **账户币种**：支持 `USD` 与 `USC`（美分账户）；金额参数按美元填写，USC 自动按 1 USD = 100 USC 换算。
 - **无源码**：仓库/压缩包只含 `.ex5`、打包好的桥可执行文件、配置模板、空数据库与文档，不含 `.mq5`/`.mqh`/`.py` 源码。

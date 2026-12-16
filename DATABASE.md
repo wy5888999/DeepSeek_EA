@@ -16,7 +16,7 @@
 
 - 在本地运行包（例如 `/Users/a51/DeepSeek_EA_运行包_50USD`）里同样是：`<版本>/mac/data/memory.db` 或 `<版本>/windows/data/memory.db`。
 - 桥程序启动后会把数据库路径解析为**桥程序所在目录下的 `data/memory.db`**（03 版也可在 `config/deepseek_config.json` 的 `memory_db` 字段看到 `data/memory.db`）。
-- **不在 MT5 的 `Common\Files\ai_v2_*` 目录里**：那个目录只放 EA 与桥交换的 JSON 文件（`snapshot.json`、`decision.json`、`closed_trade.json`、`review_ack.json`、`bridge_status.json`）。数据库是桥自己的文件，别找错地方。
+- **不在 MT5 的通信目录里**：EA 与桥交换的 JSON 文件（`snapshot.json`、`decision.json`、`closed_trade.json`、`review_ack.json`、`bridge_status.json`）现在放在**每个 MT5 终端自己的本地 `MQL5\Files\ai_v2_*\`**（Windows 通常 `%APPDATA%\MetaQuotes\Terminal\<终端实例ID>\MQL5\Files\ai_v2_*\`；Mac 便携版 `~/Library/Application Support/net.metaquotes.wine.metatrader5/drive_c/Program Files/MetaTrader 5/MQL5/Files/ai_v2_*/`），不再使用共享 `Common\Files`。数据库是桥自己的文件，别找错地方。
 - 如果删除了 `data/memory.db`，下次启动桥会自动重新创建一个空库（表结构自动建立）。
 
 ---
