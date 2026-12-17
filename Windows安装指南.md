@@ -117,6 +117,7 @@
 | 日志出现 `拒绝信号 ...: risk_reward_or_stop_level` | 实价与决策价偏离导致 SL/TP 距离/盈亏比不满足约束；v1.2.0 已为 SL/TP 预留 1.2 USD 缓冲，请确认 EA 和桥都换成了新版 |
 | 日志出现 `拒绝信号 ...: news_filter_calendar_unavailable` | MT5 取不到经济日历数据；等日历加载/检查终端联网，或临时把 `UseNewsFilter` 设为 `false` 再测试 |
 | 日志出现 `拒绝信号 ...: review_lock / position_or_order_open / loss_cooldown / daily_loss_limit` | 分别表示还在等上一单复盘解锁、已有持仓或挂单、连亏冷却中、或达到单日最大亏损，属正常风控 |
+| 桥窗口提示「未发现 MT5 终端的本地 MQL5\Files 目录」 | v1.2.1 已自动支持便携版/自定义路径 MT5；仍提示时请先打开 MT5 再启动桥；如数据目录特别自定义，可在启动桥前设置环境变量 `MT5_TERMINAL_FILES` 指向该终端的 `MQL5\Files` 目录（在 MT5 菜单「文件 → 打开数据文件夹」→ `MQL5\Files` 可看到路径） |
 | 日志只有 EA loaded，没有任何下单/拒单日志 | 先确认点的是「专家」页；然后确认该 MT5 终端对应的 `MQL5\Files\ai_v2_*` 有最新 `snapshot.json`、桥窗口正在运行且显示匹配的终端路径；每个 MT5 终端都需要复制新版 `.ex5` 并重新拖到图表，且不要同时开着旧版桥 |
 | SmartScreen 提示未知发布者 | 点「更多信息 → 仍要运行」；未签名程序的正常提示 |
 
