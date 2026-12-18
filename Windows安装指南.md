@@ -57,12 +57,12 @@
 {
   "api_key": "sk-你的DeepSeek密钥",
   "base_url": "https://api.deepseek.com/chat/completions",
-  "model": "deepseek-flash",
+  "model": "deepseek-v4-pro",
   "thinking": true
 }
 ```
 
-三版默认模型均为 `deepseek-flash`（4.1 Flash）；02_Hybrid 的 `fast_model` 与 `deep_model` 默认也都是 `deepseek-flash`。如需继续使用 `deepseek-v4-pro`，把 `model`（02_Hybrid 为 `deep_model`）改回 `deepseek-v4-pro` 即可，改配置即生效，无需重新编译桥程序。
+上例为 01 经典版配置：`model = deepseek-v4-pro`（`thinking = true`）。02 版为快层 `fast_model = deepseek-flash`（`fast_thinking = false`）+ 慢层 `deep_model = deepseek-v4-pro`（`deep_thinking = true`）；03 版暂保持 `model = deepseek-flash`（thinking 开）不变。如需改模型名，修改配置文件对应字段即可（01 改 `model`，02 改 `fast_model`/`deep_model`），无需重新下载桥程序。
 
 ---
 

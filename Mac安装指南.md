@@ -58,19 +58,7 @@
      xattr -dr com.apple.quarantine .
      chmod +x bridge_classic start_bridge.command
      ```
-6. 不需要端口或 MT5 WebRequest 白名单；桥只读本地 `config/deepseek_config.json`。
-
-配置示例（真实 Key 只填在你本机 `deepseek_config.json`，不要放回 `.example` 或发给别人）：
-```json
-{
-  "api_key": "sk-你的DeepSeek密钥",
-  "base_url": "https://api.deepseek.com/chat/completions",
-  "model": "deepseek-flash",
-  "thinking": true
-}
-```
-
-三版默认模型均为 `deepseek-flash`（4.1 Flash）；02_Hybrid 的 `fast_model` 与 `deep_model` 默认也都是 `deepseek-flash`。如需继续使用 `deepseek-v4-pro`，把 `model`（02_Hybrid 为 `deep_model`）改回 `deepseek-v4-pro` 即可，改配置即生效，无需重新编译桥程序。
+6. 不需要端口或 MT5 WebRequest 白名单；桥只读本地 `config/deepseek_config.json`。01 版模型为 `model = deepseek-v4-pro`（`thinking = true`）；02 版为 `fast_model = deepseek-flash`（`fast_thinking = false`）+ `deep_model = deepseek-v4-pro`（`deep_thinking = true`）；03 版暂保持 `model = deepseek-flash`（thinking 开）不变。如需改模型名，修改配置里的 `model`（02 版为 `fast_model`/`deep_model`）即可，无需重新下载程序。
 
 ---
 

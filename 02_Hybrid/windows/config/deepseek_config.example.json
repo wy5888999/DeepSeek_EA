@@ -2,7 +2,7 @@
   "api_key": "YOUR_DEEPSEEK_API_KEY",
   "base_url": "https://api.deepseek.com/chat/completions",
   "fast_model": "deepseek-flash",
-  "deep_model": "deepseek-flash",
+  "deep_model": "deepseek-v4-pro",
   "fast_timeout_sec": 15,
   "deep_timeout_sec": 60,
   "poll_sec": 15,
