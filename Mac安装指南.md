@@ -60,6 +60,18 @@
      ```
 6. 不需要端口或 MT5 WebRequest 白名单；桥只读本地 `config/deepseek_config.json`。
 
+配置示例（真实 Key 只填在你本机 `deepseek_config.json`，不要放回 `.example` 或发给别人）：
+```json
+{
+  "api_key": "sk-你的DeepSeek密钥",
+  "base_url": "https://api.deepseek.com/chat/completions",
+  "model": "deepseek-flash",
+  "thinking": true
+}
+```
+
+三版默认模型均为 `deepseek-flash`（4.1 Flash）；02_Hybrid 的 `fast_model` 与 `deep_model` 默认也都是 `deepseek-flash`。如需继续使用 `deepseek-v4-pro`，把 `model`（02_Hybrid 为 `deep_model`）改回 `deepseek-v4-pro` 即可，改配置即生效，无需重新编译桥程序。
+
 ---
 
 ## 四、挂图与面板检查
