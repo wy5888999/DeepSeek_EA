@@ -2,7 +2,7 @@
 
 > [!CAUTION]
 > 请先在**模拟账户**验证后再考虑实盘。EA 默认 `EnableTrading=false`、`AllowRealAccount=false`。使用前请阅读 [风险与安全.md](风险与安全.md)、[数据库说明.md](数据库说明.md) 与 [LICENSE](LICENSE)。
-> **v1.4.0 预设**　随包 50 USD 预设固定 0.06 手，`EnableTrading` 和 `AllowRealAccount` 均为 `true`。加载后请先核对参数与交易权限。详见 [升级与启动](升级与启动.md)。
+> **v1.5.0 预设**　随包 50 USD 预设固定 0.06 手，`EnableTrading` 和 `AllowRealAccount` 均为 `true`。加载后请先核对参数与交易权限。详见 [升级与启动](升级与启动.md)。
 
 本指南适用于 macOS + MetaTrader 5。三个版本流程一致，只是文件名、桥程序名不同。随包的 macOS 桥是 **Apple Silicon（arm64）** 可执行文件；Intel Mac 不能直接运行。
 
@@ -22,7 +22,8 @@
 ├── bridge_classic                   macOS（arm64）本机 AI 桥
 ├── start_bridge.command             双击/右键打开启动桥
 ├── config/deepseek_config.example.json
-└── data/memory.db                   桥运行时自动生成
+├── data/memory.db                   桥运行时自动生成
+└── logs/                            当天运行日志（自动生成）
 ```
 
 02 版对应 `XAUUSD_Single_Hybrid_EA.ex5` / `bridge_hybrid`；03 版对应 `XAUUSD_Single_Active_EA.ex5` / `bridge_active`。
@@ -71,7 +72,7 @@
 
 ---
 
-## 五、数据库在哪
+## 五、数据库与日志在哪
 
 - **位置**：`{版本文件夹}/mac/data/memory.db`（与 `bridge_*` 同级的 `data` 文件夹）。
 - 每版独立，桥首次访问时自动建库。
@@ -84,6 +85,7 @@
   ```
   也可用 DB Browser for SQLite 打开。
 - 它与 EA↔桥通信目录不同：桥与 EA 交换的 `snapshot.json`、`decision.json`、`closed_trade.json`、`review_ack.json`、`bridge_status.json` 现在放在**每个 MT5 终端自己的本地 `MQL5/Files/ai_v2_*`**（本机便携版通常 `~/Library/Application Support/net.metaquotes.wine.metatrader5/drive_c/Program Files/MetaTrader 5/MQL5/Files/ai_v2_*/`；标准 Wine 终端在 `~/Library/Application Support/net.metaquotes.wine.metatrader5/drive_c/users/user/AppData/Roaming/MetaQuotes/Terminal/<终端实例ID>/MQL5/Files/ai_v2_*/`），不再使用共享 `Common/Files`。桥会自动发现所有终端目录并逐个处理；如果你的 MT5 路径特殊，可设置环境变量 `MT5_TERMINAL_FILES` 指向实际的 `MQL5/Files` 目录，或用 `--io-dir`/`--ai-dir` 参数。详见 [数据库说明.md](数据库说明.md) 与 [数据库连接与检查.md](数据库连接与检查.md)（数据库连接与检查方法）。
+- **运行日志（v1.5.0 起）**：当天日志在 `{版本文件夹}/mac/logs/`，文件名 `bridge_YYYYMMDD.txt`（桥）和 `ea_YYYYMMDD.txt`（EA 原始写在 MT5 通道 `MQL5/Files/ai_v2_*/logs/`，桥自动同步到运行包 `logs/`）。UTF-8 无 BOM 纯文本，可用文本编辑/记事本直接打开；**只保留当天**，跨本地日期自动删除旧日志；**不记录 API Key**（仅 `key_configured=yes/no`）。需要反馈问题时，只需发送当天这两个 txt，详见 [日志说明.md](日志说明.md)。
 
 ---
 
@@ -96,6 +98,7 @@
 - [ ] 有持仓/挂单时不重复开单；同账户同品种只挂一个版本。
 - [ ] 日亏/连亏熔断生效；重启后能恢复状态。
 - [ ] `mac/data/memory.db` 中只在止损平仓后出现新记录。
+- [ ] `mac/logs/` 中有当天 `bridge_YYYYMMDD.txt` 与 `ea_YYYYMMDD.txt`，文本可读且不含 API Key。
 
 ---
 
@@ -109,5 +112,6 @@
 | 面板显示桥不在线 | 桥终端窗口是否还开着；确认配置文件名是 `deepseek_config.json` |
 | EA 不下单 | 模拟账户、`EnableTrading=true`；检查新闻/禁开时段/连亏冷却/点差；`WAIT`（EMA 中性且 M15 ADX≥22）或复盘锁期间 HOLD，震荡区间 RANGE 会按高抛低吸/突破规则寻找短线入场 |
 | 找不到数据库 | 在 `mac/data/memory.db`，不在 MT5 通信目录（本地 MQL5/Files 只放 JSON 通信文件）；删除后启动桥会自动重建空库 |
+| 找不到日志 / 日志只有一天 | 看 `mac/logs/` 当天的 `bridge_YYYYMMDD.txt` 与 `ea_YYYYMMDD.txt`（桥自动同步 EA 日志）；日志只保留当天，跨天会自动删旧文件。当天文件不存在时确认桥已启动、EA 已挂图并运行过，详见 [日志说明.md](日志说明.md) |
 
-更多见各版本 `使用说明.md`、[数据库说明.md](数据库说明.md)、[风险与安全.md](风险与安全.md)。
+更多见各版本 `使用说明.md`、[数据库说明.md](数据库说明.md)、[日志说明.md](日志说明.md)、[风险与安全.md](风险与安全.md)。

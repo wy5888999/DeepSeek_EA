@@ -2,7 +2,7 @@
 
 > [!CAUTION]
 > 请先在**模拟账户**验证后再考虑实盘。EA 默认 `EnableTrading=false`（不交易）、`AllowRealAccount=false`（实盘拒绝开单）。使用前请阅读 [风险与安全.md](风险与安全.md)、[数据库说明.md](数据库说明.md) 与 [LICENSE](LICENSE)。
-> **v1.4.0 预设**　随包 50 USD 预设固定 0.06 手，`EnableTrading` 和 `AllowRealAccount` 均为 `true`。加载后请先核对参数与交易权限。详见 [升级与启动](升级与启动.md)。
+> **v1.5.0 预设**　随包 50 USD 预设固定 0.06 手，`EnableTrading` 和 `AllowRealAccount` 均为 `true`。加载后请先核对参数与交易权限。详见 [升级与启动](升级与启动.md)。
 
 本指南适用于 Windows 10/11 + MetaTrader 5。三个版本安装方式相同，只是文件名、魔术号与桥程序名不同；每个版本文件夹内的 `使用说明.md` 也有同样的分步说明。
 
@@ -22,7 +22,8 @@
 ├── bridge_classic.exe                本机 AI 桥（免装 Python、无源码）
 ├── start_bridge.bat                  双击启动桥（首次打开配置）
 ├── config\deepseek_config.example.json
-└── data\memory.db                    桥运行时自动生成
+├── data\memory.db                    桥运行时自动生成
+└── logs\                             当天运行日志（自动生成）
 ```
 
 02 版对应 `XAUUSD_Single_Hybrid_EA.ex5` / `bridge_hybrid.exe`；03 版对应 `XAUUSD_Single_Active_EA.ex5` / `bridge_active.exe`。
@@ -76,7 +77,7 @@
 
 ---
 
-## 五、数据库在哪
+## 五、数据库与日志在哪
 
 - **位置**：`{版本文件夹}\windows\data\memory.db`（与 `bridge_*.exe` 同级的 `data` 文件夹里）。
 - 每个版本和平台各有独立数据库，桥首次访问时自动创建。
@@ -88,6 +89,7 @@
   sqlite3 D:\DeepSeek_EA\01_Classic\windows\data\memory.db "select * from trades;"
   ```
 - 它与 EA↔桥通信目录不同：EA 和桥交换的 `snapshot.json`、`decision.json`、`closed_trade.json`、`review_ack.json`、`bridge_status.json` 等 JSON 文件现在放在**每个 MT5 终端自己的本地 `MQL5\Files\ai_v2_*\`**（Windows 通常 `%APPDATA%\MetaQuotes\Terminal\<终端实例ID>\MQL5\Files\ai_v2_*\`），不再使用共享 `Common\Files`。桥会自动发现本机所有 MT5 终端的 `MQL5\Files` 并逐个终端独立处理，多个终端/账户同时运行也不会抢同一份 `snapshot.json`。如果 MT5 是便携/自定义数据目录未被自动发现，可在启动桥前设置环境变量 `MT5_TERMINAL_FILES` 指向该终端的 `MQL5\Files` 目录（或使用 `--io-dir`/`--ai-dir`）。详见 [数据库说明.md](数据库说明.md) 与 [数据库连接与检查.md](数据库连接与检查.md)（数据库连接与检查方法）。
+- **运行日志（v1.5.0 起）**：当天日志在 `{版本文件夹}\windows\logs\`，文件名 `bridge_YYYYMMDD.txt`（桥）和 `ea_YYYYMMDD.txt`（EA 原始写在 MT5 通道 `MQL5\Files\ai_v2_*\logs\`，桥自动同步到运行包 `logs\`）。UTF-8 无 BOM 纯文本，可用记事本直接打开；**只保留当天**，跨本地日期自动删除旧日志；**不记录 API Key**（仅 `key_configured=yes/no`）。需要反馈问题时，只需发送当天这两个 txt，详见 [日志说明.md](日志说明.md)。
 
 ---
 
@@ -101,6 +103,7 @@
 - [ ] 日亏/连亏熔断能触发停手。
 - [ ] 重启 MT5 和桥后状态能恢复、不重复开单。
 - [ ] 打开 `windows\data\memory.db` 能看到 `trades` / `lessons` 表，且只在止损后出现新记录。
+- [ ] 打开 `windows\logs\` 能看到当天 `bridge_YYYYMMDD.txt` 与 `ea_YYYYMMDD.txt`，记事本可读且不含 API Key。
 
 ---
 
@@ -122,6 +125,7 @@
 | 日志出现 `拒绝信号 ...: review_lock / position_or_order_open / loss_cooldown / daily_loss_limit` | 分别表示还在等上一单复盘解锁、已有持仓或挂单、连亏冷却中、或达到单日最大亏损，属正常风控 |
 | 桥窗口提示「未发现 MT5 终端的本地 MQL5\Files 目录」 | v1.2.1 已自动支持便携版/自定义路径 MT5；仍提示时请先打开 MT5 再启动桥；如数据目录特别自定义，可在启动桥前设置环境变量 `MT5_TERMINAL_FILES` 指向该终端的 `MQL5\Files` 目录（在 MT5 菜单「文件 → 打开数据文件夹」→ `MQL5\Files` 可看到路径） |
 | 日志只有 EA loaded，没有任何下单/拒单日志 | 先确认点的是「专家」页；然后确认该 MT5 终端对应的 `MQL5\Files\ai_v2_*` 有最新 `snapshot.json`、桥窗口正在运行且显示匹配的终端路径；每个 MT5 终端都需要复制新版 `.ex5` 并重新拖到图表，且不要同时开着旧版桥 |
+| 找不到日志 / 日志只有一天 | 看 `windows\logs\` 当天的 `bridge_YYYYMMDD.txt` 与 `ea_YYYYMMDD.txt`（桥自动同步 EA 日志）；日志只保留当天，跨天会自动删旧文件。当天文件不存在时确认桥已启动、EA 已挂图并运行过，详见 [日志说明.md](日志说明.md) |
 | SmartScreen 提示未知发布者 | 点「更多信息 → 仍要运行」；未签名程序的正常提示 |
 
-更多内容见各版本 `使用说明.md`、[数据库说明.md](数据库说明.md)、[风险与安全.md](风险与安全.md)。
+更多内容见各版本 `使用说明.md`、[数据库说明.md](数据库说明.md)、[日志说明.md](日志说明.md)、[风险与安全.md](风险与安全.md)。
