@@ -62,7 +62,7 @@
 }
 ```
 
-上例为 01 经典版配置：`model = deepseek-v4-pro`（`thinking = true`）。02 版为快层 `fast_model = deepseek-flash`（`fast_thinking = false`）+ 慢层 `deep_model = deepseek-v4-pro`（`deep_thinking = true`）；03 版暂保持 `model = deepseek-flash`（thinking 开）不变。如需改模型名，修改配置文件对应字段即可（01 改 `model`，02 改 `fast_model`/`deep_model`），无需重新下载桥程序。
+默认模型：01 版 `model = deepseek-v4-pro`（thinking 开）；02 版 `fast_model = deepseek-flash`（`fast_thinking=false`）+ `deep_model = deepseek-v4-pro`（`deep_thinking=true`）。如需换模型，直接改配置 JSON 里对应字段即可，无需重新下载桥程序。
 
 ---
 
@@ -111,7 +111,7 @@
 | DeepSeek 返回 401 / 额度错误 | 检查 JSON 中 `api_key` 是否正确、DeepSeek 账户余额/额度 |
 | 面板显示桥不在线 | 桥窗口被关了；重新双击 `start_bridge.bat` 并保持运行 |
 | `.ex5` 拖不进图表 / 找不到 EA | 先复制进 MT5 数据文件夹的 `MQL5\Experts`，再在导航器右键「刷新」；不能把文件内容粘贴到图表 |
-| EA 不下单 | 确认模拟账户且 `EnableTrading=true`；检查是否在新闻过滤、禁开时段、连亏冷却、点差过滤中；EMA 方向不一致时为 HOLD |
+| EA 不下单 | 确认模拟账户且 `EnableTrading=true`；检查是否在新闻过滤、禁开时段、连亏冷却、点差过滤中；`WAIT`（EMA 中性且 M15 ADX≥22）或复盘锁期间为 HOLD，震荡区间 RANGE 会按高抛低吸/突破规则寻找短线入场 |
 | 日志反复 `trade_session_block` | 旧版在无交易时段表时误判休市；升级 v1.0.6+（仅 `SYMBOL_TRADE_MODE_FULL` + 有效新鲜报价 ≤29 秒回退，01 日志去重）；仍出现则检查交易模式或报价是否超时 |
 | 数据库找不到 | 在 `windows\data\memory.db`（不在 MT5 通信目录；本地 MQL5\Files 只放 JSON 通信文件）；删除后启动桥会自动重建 |
 | 日志出现 `拒绝信号 ...: spread_limit(spread=... max=...)` | 当前点差超过 `MaxSpreadUSD`；默认已改为 0.80，实盘剧烈波动时可在预设/输入参数里适度放宽（如 1.0），不要设得过大 |

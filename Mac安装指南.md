@@ -58,7 +58,7 @@
      xattr -dr com.apple.quarantine .
      chmod +x bridge_classic start_bridge.command
      ```
-6. 不需要端口或 MT5 WebRequest 白名单；桥只读本地 `config/deepseek_config.json`。01 版模型为 `model = deepseek-v4-pro`（`thinking = true`）；02 版为 `fast_model = deepseek-flash`（`fast_thinking = false`）+ `deep_model = deepseek-v4-pro`（`deep_thinking = true`）；03 版暂保持 `model = deepseek-flash`（thinking 开）不变。如需改模型名，修改配置里的 `model`（02 版为 `fast_model`/`deep_model`）即可，无需重新下载程序。
+6. 不需要端口或 MT5 WebRequest 白名单；桥只读本地 `config/deepseek_config.json`。默认模型：01 版 `model = deepseek-v4-pro`（thinking 开）；02 版 `fast_model = deepseek-flash`（`fast_thinking=false`）+ `deep_model = deepseek-v4-pro`（`deep_thinking=true`）。如需换模型，改配置里对应字段即可，无需重新下载程序。
 
 ---
 
@@ -106,7 +106,7 @@
 | 桥窗口报配置文件错误 | 确认 `mac/config/deepseek_config.json` 存在且 `api_key` 已填真实 Key |
 | 提示无法执行 / Permission denied | 终端执行 `chmod +x bridge_* start_bridge.command` |
 | 面板显示桥不在线 | 桥终端窗口是否还开着；确认配置文件名是 `deepseek_config.json` |
-| EA 不下单 | 模拟账户、`EnableTrading=true`；检查新闻/禁开时段/连亏冷却/点差/EMA 方向不一致 HOLD |
+| EA 不下单 | 模拟账户、`EnableTrading=true`；检查新闻/禁开时段/连亏冷却/点差；`WAIT`（EMA 中性且 M15 ADX≥22）或复盘锁期间 HOLD，震荡区间 RANGE 会按高抛低吸/突破规则寻找短线入场 |
 | 找不到数据库 | 在 `mac/data/memory.db`，不在 MT5 通信目录（本地 MQL5/Files 只放 JSON 通信文件）；删除后启动桥会自动重建空库 |
 
 更多见各版本 `使用说明.md`、[数据库说明.md](数据库说明.md)、[风险与安全.md](风险与安全.md)。
