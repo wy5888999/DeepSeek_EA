@@ -2,6 +2,7 @@
 
 > [!CAUTION]
 > 请先在**模拟账户**验证后再考虑实盘。EA 默认 `EnableTrading=false`、`AllowRealAccount=false`。使用前请阅读 [风险与安全.md](风险与安全.md)、[数据库说明.md](数据库说明.md) 与 [LICENSE](LICENSE)。
+> **v1.4.0 预设**　随包 50 USD 预设固定 0.06 手，`EnableTrading` 和 `AllowRealAccount` 均为 `true`。加载后请先核对参数与交易权限。详见 [升级与启动](升级与启动.md)。
 
 本指南适用于 macOS + MetaTrader 5。三个版本流程一致，只是文件名、桥程序名不同。随包的 macOS 桥是 **Apple Silicon（arm64）** 可执行文件；Intel Mac 不能直接运行。
 
@@ -21,7 +22,7 @@
 ├── bridge_classic                   macOS（arm64）本机 AI 桥
 ├── start_bridge.command             双击/右键打开启动桥
 ├── config/deepseek_config.example.json
-└── data/memory.db                   已初始化空数据库（0 条记录）
+└── data/memory.db                   桥运行时自动生成
 ```
 
 02 版对应 `XAUUSD_Single_Hybrid_EA.ex5` / `bridge_hybrid`；03 版对应 `XAUUSD_Single_Active_EA.ex5` / `bridge_active`。
@@ -73,7 +74,7 @@
 ## 五、数据库在哪
 
 - **位置**：`{版本文件夹}/mac/data/memory.db`（与 `bridge_*` 同级的 `data` 文件夹）。
-- 每版独立；发布包已附带初始化好的空库（0 条记录、无个人数据）；桥启动直接使用；删除后启动桥会自动重建。
+- 每版独立，桥首次访问时自动建库。
 - 只有**止损（SL）**平仓复盘会写入；止盈及其它平仓不写库。
 - 查看方式：
   ```bash

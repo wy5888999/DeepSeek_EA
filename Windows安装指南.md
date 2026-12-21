@@ -2,6 +2,7 @@
 
 > [!CAUTION]
 > 请先在**模拟账户**验证后再考虑实盘。EA 默认 `EnableTrading=false`（不交易）、`AllowRealAccount=false`（实盘拒绝开单）。使用前请阅读 [风险与安全.md](风险与安全.md)、[数据库说明.md](数据库说明.md) 与 [LICENSE](LICENSE)。
+> **v1.4.0 预设**　随包 50 USD 预设固定 0.06 手，`EnableTrading` 和 `AllowRealAccount` 均为 `true`。加载后请先核对参数与交易权限。详见 [升级与启动](升级与启动.md)。
 
 本指南适用于 Windows 10/11 + MetaTrader 5。三个版本安装方式相同，只是文件名、魔术号与桥程序名不同；每个版本文件夹内的 `使用说明.md` 也有同样的分步说明。
 
@@ -21,7 +22,7 @@
 ├── bridge_classic.exe                本机 AI 桥（免装 Python、无源码）
 ├── start_bridge.bat                  双击启动桥（首次打开配置）
 ├── config\deepseek_config.example.json
-└── data\memory.db                    已初始化空数据库（0 条记录）
+└── data\memory.db                    桥运行时自动生成
 ```
 
 02 版对应 `XAUUSD_Single_Hybrid_EA.ex5` / `bridge_hybrid.exe`；03 版对应 `XAUUSD_Single_Active_EA.ex5` / `bridge_active.exe`。
@@ -78,7 +79,7 @@
 ## 五、数据库在哪
 
 - **位置**：`{版本文件夹}\windows\data\memory.db`（与 `bridge_*.exe` 同级的 `data` 文件夹里）。
-- 每个版本、每个平台各有独立数据库；发布包已经内置初始化好的空库（0 条记录、无个人数据）。
+- 每个版本和平台各有独立数据库，桥首次访问时自动创建。
 - 桥启动后直接使用；如果删掉这个文件，下次启动桥会自动重新创建空数据库。
 - 只有**止损（SL）**平仓复盘会写入数据库；止盈及其它平仓不写入。
 - 可用 DB Browser for SQLite 打开，或命令行：
