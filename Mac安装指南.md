@@ -2,7 +2,7 @@
 
 > [!CAUTION]
 > 请先在**模拟账户**验证后再考虑实盘。EA 默认 `EnableTrading=false`、`AllowRealAccount=false`。使用前请阅读 [风险与安全.md](风险与安全.md)、[数据库说明.md](数据库说明.md) 与 [LICENSE](LICENSE)。
-> **v1.5.2 预设**　随包 50 USD 预设固定 0.06 手，`EnableTrading` 和 `AllowRealAccount` 均为 `true`。加载后请先核对参数与交易权限。详见 [升级与启动](升级与启动.md)。
+> **v1.6.0 预设**　随包 50 USD 预设固定 0.06 手，`EnableTrading` 和 `AllowRealAccount` 均为 `true`，并包含 `FollowMaster=false`（默认主号；副号需逐终端改为 `true`）。加载后请先核对参数与交易权限。详见 [升级与启动](升级与启动.md) 与 [主副号跟单说明](主副号跟单说明.md)。
 
 本指南适用于 macOS + MetaTrader 5。三个版本流程一致，只是文件名、桥程序名不同。随包的 macOS 桥是 **Apple Silicon（arm64）** 可执行文件；Intel Mac 不能直接运行。
 
@@ -60,7 +60,7 @@
      xattr -dr com.apple.quarantine .
      chmod +x bridge_classic start_bridge.command
      ```
-6. 不需要端口或 MT5 WebRequest 白名单；桥只读本地 `config/deepseek_config.json`。默认模型：01 版 `model = deepseek-v4-pro`（thinking 开）；02 版 `fast_model = deepseek-flash`（`fast_thinking=false`）+ `deep_model = deepseek-v4-pro`（`deep_thinking=true`）。如需换模型，改配置里对应字段即可，无需重新下载程序。
+6. 不需要端口或 MT5 WebRequest 白名单；桥只读本地 `config/deepseek_config.json`。**同一个版本只运行一个桥进程**（同机该版本所有 MT5 终端通道由它自动发现，共享一份配置/API Key；不要为每个副号另开桥或另填 Key）。默认模型：01 版 `model = deepseek-v4-pro`（thinking 开）；02 版 `fast_model = deepseek-flash`（`fast_thinking=false`）+ `deep_model = deepseek-v4-pro`（`deep_thinking=true`）。如需换模型，改配置里对应字段即可，无需重新下载程序。启用主副号跟单的设置见 [主副号跟单说明](主副号跟单说明.md)。
 
 ---
 
@@ -69,6 +69,7 @@
 1. 图表左上角状态面板应显示：桥状态、Key 是否加载、最新信号、持仓与浮盈、SL/TP、复盘锁、今日盈亏、连亏数。
 2. EA 输入参数均为中文：默认 `允许自动交易（总开关，默认关闭）`=false、`允许实盘账户开单（false=拒绝实盘）`=false。
 3. 确认模拟账户后，把「允许自动交易」改为 true 测试；`AllowRealAccount` 保持 false。
+4. 若使用主副号跟单（v1.6.0）：主号保持 `FollowMaster=false`（默认），副号改为 `true`（中文标签「跟单副号（跟随本版本主号动作，不调用AI）」）；面板显示 `角色: 主号` 或 `角色: 副号跟单`。同版本必须恰好 1 个主号；有副号时 0 主号或多主号都会停跟（桥日志 `follow_no_master` / `follow_multiple_masters`）。详见 [主副号跟单说明](主副号跟单说明.md)。
 
 ---
 
@@ -99,6 +100,7 @@
 - [ ] 日亏/连亏熔断生效；重启后能恢复状态。
 - [ ] `mac/data/memory.db` 中只在止损平仓后出现新记录。
 - [ ] `mac/logs/` 中有当天 `bridge_YYYYMMDD.txt` 与 `ea_YYYYMMDD.txt`，文本可读且不含 API Key、原始账号/服务器或完整本地路径（账号/通道为哈希代号）。
+- [ ] 若启用主副号跟单：同版本仅一个桥进程、恰好一个主号（`FollowMaster=false`）其余副号（`FollowMaster=true`）；副号面板显示「角色: 副号跟单」；主号真实开仓/平仓后副号跟随，副号拒单或离线时只记 `FOLLOW` / `FOLLOW_REJECT` 日志且不补开不追单（副号不写复盘锁/不写库）。
 
 ---
 
@@ -113,5 +115,6 @@
 | EA 不下单 | 模拟账户、`EnableTrading=true`；检查新闻/禁开时段/连亏冷却/点差；`WAIT`（EMA 中性且 M15 ADX≥22）或复盘锁期间 HOLD，震荡区间 RANGE 会按高抛低吸/突破规则寻找短线入场 |
 | 找不到数据库 | 在 `mac/data/memory.db`，不在 MT5 通信目录（本地 MQL5/Files 只放 JSON 通信文件）；删除后启动桥会自动重建空库 |
 | 找不到日志 / 日志只有一天 | 看 `mac/logs/` 当天的 `bridge_YYYYMMDD.txt` 与 `ea_YYYYMMDD.txt`（桥自动同步 EA 日志）；日志只保留当天，跨天会自动删旧文件。当天文件不存在时确认桥已启动、EA 已挂图并运行过，详见 [日志说明.md](日志说明.md) |
+| 副号不跟单 / 角色不对 | 确认主号 `FollowMaster=false`、副号 `FollowMaster=true`，同版本恰好 1 个主号且同机只开一个该版本桥（桥 START 不记角色；看 EA START `FollowMaster=...`、EA 面板角色与桥 `FOLLOW` 日志 `follow_written` / `follower_idle` / `follow_no_master` / `follow_multiple_masters`）；主副号需同机同版本同券商同品种（XAUUSD 后缀一致），详见 [主副号跟单说明](主副号跟单说明.md) |
 
-更多见各版本 `使用说明.md`、[数据库说明.md](数据库说明.md)、[日志说明.md](日志说明.md)、[风险与安全.md](风险与安全.md)。
+更多见各版本 `使用说明.md`、[主副号跟单说明.md](主副号跟单说明.md)、[数据库说明.md](数据库说明.md)、[日志说明.md](日志说明.md)、[风险与安全.md](风险与安全.md)。

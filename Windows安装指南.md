@@ -2,7 +2,7 @@
 
 > [!CAUTION]
 > 请先在**模拟账户**验证后再考虑实盘。EA 默认 `EnableTrading=false`（不交易）、`AllowRealAccount=false`（实盘拒绝开单）。使用前请阅读 [风险与安全.md](风险与安全.md)、[数据库说明.md](数据库说明.md) 与 [LICENSE](LICENSE)。
-> **v1.5.2 预设**　随包 50 USD 预设固定 0.06 手，`EnableTrading` 和 `AllowRealAccount` 均为 `true`。加载后请先核对参数与交易权限。详见 [升级与启动](升级与启动.md)。
+> **v1.6.0 预设**　随包 50 USD 预设固定 0.06 手，`EnableTrading` 和 `AllowRealAccount` 均为 `true`，并包含 `FollowMaster=false`（默认主号；副号需逐终端改为 `true`）。加载后请先核对参数与交易权限。详见 [升级与启动](升级与启动.md) 与 [主副号跟单说明](主副号跟单说明.md)。
 
 本指南适用于 Windows 10/11 + MetaTrader 5。三个版本安装方式相同，只是文件名、魔术号与桥程序名不同；每个版本文件夹内的 `使用说明.md` 也有同样的分步说明。
 
@@ -52,7 +52,7 @@
    cd /d D:\DeepSeek_EA\01_Classic\windows
    bridge_classic.exe
    ```
-5. 不需要配置任何端口，也不需要 MT5 WebRequest 白名单——EA 与本机桥通过**该 MT5 终端自己的本地 `MQL5\Files\ai_v2_*\`** 目录里的 JSON 文件通信（不再使用共享 `Common\Files`），桥只读取本机 `config\deepseek_config.json` 里的 Key。多个 MT5 终端/账户可以同时运行同一个版本：每个终端读写自己的 `MQL5\Files`，桥会自动发现**当前用户**标准 AppData 目录下的多个终端并逐个处理（Roaming/Local 下的 `MetaQuotes\Terminal\<实例>` 及其他品牌 `Terminal\<实例>`）；**便携版/自定义数据目录不会被自动发现**，需设置 `MT5_TERMINAL_FILES` 指向该终端的 `MQL5\Files` 根目录，或使用 `--io-dir`（01 版）/ `--ai-dir`（02、03 版）指向具体通道目录。
+5. 不需要配置任何端口，也不需要 MT5 WebRequest 白名单——EA 与本机桥通过**该 MT5 终端自己的本地 `MQL5\Files\ai_v2_*\`** 目录里的 JSON 文件通信（不再使用共享 `Common\Files`），桥只读取本机 `config\deepseek_config.json` 里的 Key。多个 MT5 终端/账户可以同时运行同一个版本：每个终端读写自己的 `MQL5\Files`，桥会自动发现**当前用户**标准 AppData 目录下的多个终端并逐个处理（Roaming/Local 下的 `MetaQuotes\Terminal\<实例>` 及其他品牌 `Terminal\<实例>`）；**便携版/自定义数据目录不会被自动发现**，需设置 `MT5_TERMINAL_FILES` 指向该终端的 `MQL5\Files` 根目录，或使用 `--io-dir`（01 版）/ `--ai-dir`（02、03 版）指向具体通道目录。**同一个版本只运行一个桥进程**（同机所有该版本终端通道由它自动发现）；不要为每个副号另开桥或另填 Key。未启用副号时各终端各自调用 AI；启用主副号跟单后同版本只有主号调用 AI、副号由主号桥分发动作，设置见 [主副号跟单说明](主副号跟单说明.md)。
 
 配置示例（真实 Key 只填在你本机 `deepseek_config.json`，不要放回 `.example` 或发给别人）：
 ```json
@@ -74,6 +74,7 @@
 2. 正常应显示「桥在线 / Key 已加载」。若显示不在线：确认桥窗口开着、`windows\config\deepseek_config.json` 已填真实 Key。
 3. EA 输入参数都是**中文**（MT5 里右键 EA → 属性 → 输入参数），默认 `允许自动交易（总开关，默认关闭）` 为 false、`允许实盘账户开单（false=拒绝实盘）` 为 false。
 4. 确认是**模拟账户**后，把 `允许自动交易` 改为 true，开始观察模拟盘下单、硬 SL/TP、止损复盘与解锁；`允许实盘账户开单` 在测试阶段保持 false。
+5. 若使用主副号跟单（v1.6.0）：主号保持 `FollowMaster=false`（默认），副号改为 `true`（中文标签「跟单副号（跟随本版本主号动作，不调用AI）」）；面板会显示 `角色: 主号` 或 `角色: 副号跟单`。同版本必须恰好 1 个主号；有副号时 0 主号或多主号都会停跟（桥日志 `follow_no_master` / `follow_multiple_masters`）。详见 [主副号跟单说明](主副号跟单说明.md)。
 
 ---
 
@@ -104,6 +105,7 @@
 - [ ] 重启 MT5 和桥后状态能恢复、不重复开单。
 - [ ] 打开 `windows\data\memory.db` 能看到 `trades` / `lessons` 表，且只在止损后出现新记录。
 - [ ] 打开 `windows\logs\` 能看到当天 `bridge_YYYYMMDD.txt` 与 `ea_YYYYMMDD.txt`，记事本可读且不含 API Key、原始账号/服务器或完整本地路径（账号/通道为哈希代号）。
+- [ ] 若启用主副号跟单：同版本仅一个桥进程、恰好一个主号（`FollowMaster=false`）其余副号（`FollowMaster=true`）；副号面板显示「角色: 副号跟单」；主号真实开仓/平仓后副号跟随，副号拒单或离线时只记 `FOLLOW` / `FOLLOW_REJECT` 日志且不补开不追单（副号不写复盘锁/不写库）。
 
 ---
 
@@ -126,6 +128,7 @@
 | 桥窗口提示「未发现正在运行的 EA 通道」 | 先确认 MT5 已打开、对应 EA 已挂图并写好 `snapshot.json`。v1.5.2 起 Windows 只自动发现当前用户标准 AppData 目录下的 MT5 实例；**便携版或自定义数据目录需手动指定**：在启动桥前设置环境变量 `MT5_TERMINAL_FILES` 指向该终端的 `MQL5\Files` 根目录（在 MT5 菜单「文件 → 打开数据文件夹」→ `MQL5\Files` 可看到路径），或使用 `--io-dir`（01 版）/ `--ai-dir`（02、03 版）指向具体通道目录；不调用 PowerShell、不做全盘扫描 |
 | 日志只有 EA loaded，没有任何下单/拒单日志 | 先确认点的是「专家」页；然后确认该 MT5 终端对应的 `MQL5\Files\ai_v2_*` 有最新 `snapshot.json`、桥窗口正在运行且显示匹配的终端路径；每个 MT5 终端都需要复制新版 `.ex5` 并重新拖到图表，且不要同时开着旧版桥 |
 | 找不到日志 / 日志只有一天 | 看 `windows\logs\` 当天的 `bridge_YYYYMMDD.txt` 与 `ea_YYYYMMDD.txt`（桥自动同步 EA 日志）；日志只保留当天，跨天会自动删旧文件。当天文件不存在时确认桥已启动、EA 已挂图并运行过，详见 [日志说明.md](日志说明.md) |
+| 副号不跟单 / 角色不对 | 确认主号 `FollowMaster=false`、副号 `FollowMaster=true`，同版本恰好 1 个主号且同机只开一个该版本桥（桥 START 不记角色；看 EA START `FollowMaster=...`、EA 面板角色与桥 `FOLLOW` 日志 `follow_written` / `follower_idle` / `follow_no_master` / `follow_multiple_masters`）；主副号需同机同版本同券商同品种（XAUUSD 后缀一致），详见 [主副号跟单说明](主副号跟单说明.md) |
 | SmartScreen 提示未知发布者 | 点「更多信息 → 仍要运行」；未签名程序的正常提示 |
 
-更多内容见各版本 `使用说明.md`、[数据库说明.md](数据库说明.md)、[日志说明.md](日志说明.md)、[风险与安全.md](风险与安全.md)。
+更多内容见各版本 `使用说明.md`、[主副号跟单说明.md](主副号跟单说明.md)、[数据库说明.md](数据库说明.md)、[日志说明.md](日志说明.md)、[风险与安全.md](风险与安全.md)。
