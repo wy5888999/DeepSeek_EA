@@ -2,7 +2,7 @@
 
 > [!CAUTION]
 > 请先在**模拟账户**验证后再考虑实盘。EA 默认 `EnableTrading=false`、`AllowRealAccount=false`。使用前请阅读 [风险与安全.md](风险与安全.md)、[数据库说明.md](数据库说明.md) 与 [LICENSE](LICENSE)。
-> **v1.5.1 预设**　随包 50 USD 预设固定 0.06 手，`EnableTrading` 和 `AllowRealAccount` 均为 `true`。加载后请先核对参数与交易权限。详见 [升级与启动](升级与启动.md)。
+> **v1.5.2 预设**　随包 50 USD 预设固定 0.06 手，`EnableTrading` 和 `AllowRealAccount` 均为 `true`。加载后请先核对参数与交易权限。详见 [升级与启动](升级与启动.md)。
 
 本指南适用于 macOS + MetaTrader 5。三个版本流程一致，只是文件名、桥程序名不同。随包的 macOS 桥是 **Apple Silicon（arm64）** 可执行文件；Intel Mac 不能直接运行。
 
@@ -84,8 +84,8 @@
   sqlite3 data/memory.db "select * from trades;"
   ```
   也可用 DB Browser for SQLite 打开。
-- 它与 EA↔桥通信目录不同：桥与 EA 交换的 `snapshot.json`、`decision.json`、`closed_trade.json`、`review_ack.json`、`bridge_status.json` 现在放在**每个 MT5 终端自己的本地 `MQL5/Files/ai_v2_*`**（本机便携版通常 `~/Library/Application Support/net.metaquotes.wine.metatrader5/drive_c/Program Files/MetaTrader 5/MQL5/Files/ai_v2_*/`；标准 Wine 终端在 `~/Library/Application Support/net.metaquotes.wine.metatrader5/drive_c/users/user/AppData/Roaming/MetaQuotes/Terminal/<终端实例ID>/MQL5/Files/ai_v2_*/`），不再使用共享 `Common/Files`。桥会自动发现所有终端目录并逐个处理；如果你的 MT5 路径特殊，可设置环境变量 `MT5_TERMINAL_FILES` 指向实际的 `MQL5/Files` 目录，或用 `--io-dir`/`--ai-dir` 参数。详见 [数据库说明.md](数据库说明.md) 与 [数据库连接与检查.md](数据库连接与检查.md)（数据库连接与检查方法）。
-- **运行日志（v1.5.0 起；v1.5.1 起空 EA 日志不再同步为空文件，0 字节残留日志自动清理）**：当天日志在 `{版本文件夹}/mac/logs/`，文件名 `bridge_YYYYMMDD.txt`（桥）和 `ea_YYYYMMDD.txt`（EA 原始写在 MT5 通道 `MQL5/Files/ai_v2_*/logs/`，桥自动同步到运行包 `logs/`）。UTF-8 无 BOM 纯文本，可用文本编辑/记事本直接打开；**只保留当天**，跨本地日期自动删除旧日志；**不记录 API Key**（仅 `key_configured=yes/no`）。需要反馈问题时，只需发送当天这两个 txt，详见 [日志说明.md](日志说明.md)。
+- 它与 EA↔桥通信目录不同：桥与 EA 交换的 `snapshot.json`、`decision.json`、`closed_trade.json`、`review_ack.json`、`bridge_status.json` 现在放在**每个 MT5 终端自己的本地 `MQL5/Files/ai_v2_*`**（本机便携版通常 `~/Library/Application Support/net.metaquotes.wine.metatrader5/drive_c/Program Files/MetaTrader 5/MQL5/Files/ai_v2_*/`；标准 Wine 终端在 `~/Library/Application Support/net.metaquotes.wine.metatrader5/drive_c/users/user/AppData/Roaming/MetaQuotes/Terminal/<终端实例ID>/MQL5/Files/ai_v2_*/`），不再使用共享 `Common/Files`。桥会自动发现**当前用户**的 Wine/CrossOver 常见终端目录并逐个处理；如果你的 MT5 路径特殊，可设置环境变量 `MT5_TERMINAL_FILES` 指向该终端的 `MQL5/Files` 根目录，或使用 `--io-dir`（01 版）/ `--ai-dir`（02、03 版）指向具体通道目录。详见 [数据库说明.md](数据库说明.md) 与 [数据库连接与检查.md](数据库连接与检查.md)（数据库连接与检查方法）。
+- **运行日志（v1.5.0 起，v1.5.2 行为）**：当天日志在 `{版本文件夹}/mac/logs/`，文件名 `bridge_YYYYMMDD.txt`（桥）和 `ea_YYYYMMDD.txt`（EA 原始写在 MT5 通道 `MQL5/Files/ai_v2_*/logs/`，桥自动同步到运行包 `logs/`）。UTF-8 无 BOM 纯文本，可用文本编辑/记事本直接打开；**只保留当天**，跨本地日期自动清理旧日志（只删日期有效的旧命名文件，保留备注/非法日期/未来日期/备份，0 字节残留清理；空 EA 日志不同步为空文件）；**不记录 API Key**（仅 `key_configured=yes/no`）、**不记录原始账号/服务器或完整本地路径**，通道/账号使用 SHA-256 截断 16 位十六进制代号（`io_dir`/`account`），异常只记类型，写入前对密钥/路径/账号/自由文本等敏感内容脱敏；日志仍含策略与交易信息，请按敏感材料对待。需要反馈问题时，只需发送当天这两个 txt，详见 [日志说明.md](日志说明.md)。
 
 ---
 
@@ -98,7 +98,7 @@
 - [ ] 有持仓/挂单时不重复开单；同账户同品种只挂一个版本。
 - [ ] 日亏/连亏熔断生效；重启后能恢复状态。
 - [ ] `mac/data/memory.db` 中只在止损平仓后出现新记录。
-- [ ] `mac/logs/` 中有当天 `bridge_YYYYMMDD.txt` 与 `ea_YYYYMMDD.txt`，文本可读且不含 API Key。
+- [ ] `mac/logs/` 中有当天 `bridge_YYYYMMDD.txt` 与 `ea_YYYYMMDD.txt`，文本可读且不含 API Key、原始账号/服务器或完整本地路径（账号/通道为哈希代号）。
 
 ---
 
