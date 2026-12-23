@@ -15,7 +15,7 @@ from ea_logging import log_scope
 
 MASTER_GLOB = "master_action_*.json"
 FOLLOW_GLOB = "follow_*.json"
-DEFAULT_FOLLOW_TTL_SEC = 15
+DEFAULT_FOLLOW_TTL_SEC = 45
 SNAPSHOT_MAX_AGE_SEC = 90
 FOLLOW_ACTIONS = {"OPEN", "PLACE_LIMIT", "CANCEL_ORDER", "MODIFY_SL", "CLOSE"}
 _ROLE_WARN_STATE: dict[tuple[str, ...], str] = {}
@@ -429,7 +429,13 @@ def dispatch_master_actions(
     else:
         _STALE_FOLLOWER_WARNED.pop(state_key, None)
     if state != "FOLLOW":
-        _discard_master_actions(dirs)
+        grace_sec = _grace_sec(config, len(dirs))
+        for io_dir in dirs:
+            for path in list_master_action_files(io_dir):
+                event = _read_json_dict(path)
+                stamp = _event_timestamp(event) if isinstance(event, dict) else 0.0
+                if stamp > 0 and stamp < current - grace_sec:
+                    _remove_master_event(path, logger, "-", "-")
     if state == "LEGACY":
         return result
     if state == "NO_MASTER":
