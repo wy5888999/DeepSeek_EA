@@ -2,7 +2,7 @@
   "api_key": "YOUR_DEEPSEEK_API_KEY",
   "base_url": "https://api.deepseek.com/chat/completions",
   "fast_model": "deepseek-flash",
-  "deep_model": "deepseek-v4-pro",
+  "deep_model": "deepseek-flash",
   "fast_timeout_sec": 15,
   "deep_timeout_sec": 60,
   "poll_sec": 5,
@@ -17,7 +17,7 @@
   "min_sl_usd": 1.5,
   "max_sl_usd": 15.0,
   "min_risk_reward": 1.2,
-  "max_entry_drift_usd": 1.2,
+  "max_entry_drift_usd": 1.8,
   "signal_max_age_sec": 90,
   "limit_expire_sec": 300,
   "max_tokens": 600,
@@ -33,5 +33,12 @@
   "range_breakout_atr_buffer": 0.1,
   "range_sl_buffer_atr": 0.35,
   "range_tp_rr": 1.35,
-  "review_thinking": true
+  "review_thinking": true,
+  "max_spread_cap_usd": 1.5,
+  "spread_atr_pct": 0.25,
+  "drift_atr_pct": 0.35,
+  "max_drift_cap_usd": 2.5,
+  "max_daily_trades": 8,
+  "min_quality_score": 55,
+  "asia_min_quality_score": 65
 }

@@ -4,12 +4,12 @@
   "model": "deepseek-flash",
   "timeout_sec": 60,
   "poll_sec": 5,
-  "manage_interval_sec": 45,
+  "manage_interval_sec": 120,
   "min_hold_before_early_close_sec": 180,
   "snapshot_max_age_sec": 60,
   "entry_snapshot_max_age_sec": 30,
   "decision_ttl_sec": 90,
-  "post_exit_bars_required": 3,
+  "post_exit_bars_required": 2,
   "post_exit_wait_max_sec": 3600,
   "review_retry_base_sec": 30,
   "review_retry_max_sec": 3600,
@@ -27,5 +27,12 @@
   "range_rsi_sell": 65,
   "range_breakout_atr_buffer": 0.1,
   "range_sl_buffer_atr": 0.35,
-  "range_tp_rr": 1.35
+  "range_tp_rr": 1.35,
+  "max_spread_cap_usd": 1.5,
+  "spread_atr_pct": 0.25,
+  "drift_atr_pct": 0.35,
+  "max_drift_cap_usd": 2.5,
+  "max_daily_trades": 8,
+  "min_quality_score": 55,
+  "asia_min_quality_score": 65
 }

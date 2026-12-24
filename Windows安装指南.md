@@ -2,7 +2,7 @@
 
 > [!CAUTION]
 > 请先在**模拟账户**验证后再考虑实盘。EA 默认 `EnableTrading=false`（不交易）、`AllowRealAccount=false`（实盘拒绝开单）。使用前请阅读 [风险与安全.md](风险与安全.md)、[数据库说明.md](数据库说明.md) 与 [LICENSE](LICENSE)。
-> **v1.7.1 预设**　随包 50 USD 预设固定 0.06 手，`EnableTrading` 和 `AllowRealAccount` 均为 `true`，含 `FollowMaster=false`、`MaxSlUSD=15.0`、`MaxSpreadPoints=500`、`MaxEntryDriftUSD=1.8`、`SignalMaxAgeSec=90`、`NewsFailOpen=true`、冷却 45 分钟/2700 秒（01 另含 `EnableBreakEven=true`、`BreakEvenAtrMult=1.0`、`TimeStopMinutes=30`）。加载后请先核对参数与交易权限；v1.7.1 短线策略/预设尚未在真实 MT5 验证，请先在模拟账户测试。详见 [升级与启动](升级与启动.md) 与 [主副号跟单说明](主副号跟单说明.md)。
+> **v1.8.0 预设**　随包 50 USD 预设固定 0.06 手，`EnableTrading` 和 `AllowRealAccount` 均为 `true`，含 `FollowMaster=false`、`MaxSlUSD=15.0`、`MaxSpreadPoints=500`、`MaxEntryDriftUSD=1.8`、`SignalMaxAgeSec=90`、`NewsFailOpen=true`、`MaxDailyEntries=8`、冷却 45 分钟/2700 秒（01 另含 `EnableBreakEven=true`、`BreakEvenAtrMult=1.0`、`TimeStopMinutes=30`）。加载后请先核对参数与交易权限；v1.8.0 短线策略/预设尚未在真实 MT5 验证，20+ 交易日回放数据仍有缺口（见 [更新日志](更新日志.md) Known Issues），请先在模拟账户测试。详见 [升级与启动](升级与启动.md) 与 [主副号跟单说明](主副号跟单说明.md)。
 
 本指南适用于 Windows 10/11 + MetaTrader 5。三个版本安装方式相同，只是文件名、魔术号与桥程序名不同；每个版本文件夹内的 `使用说明.md` 也有同样的分步说明。
 
@@ -59,12 +59,12 @@
 {
   "api_key": "sk-你的DeepSeek密钥",
   "base_url": "https://api.deepseek.com/chat/completions",
-  "model": "deepseek-v4-pro",
+  "model": "deepseek-flash",
   "thinking": true
 }
 ```
 
-默认模型：01 版 `model = deepseek-v4-pro`（`thinking=false`，`review_thinking=true`）；02 版 `fast_model = deepseek-flash`（`fast_thinking=false`）+ `deep_model = deepseek-v4-pro`（`deep_thinking=false`，`review_thinking=true`）。如需换模型，直接改配置 JSON 里对应字段即可，无需重新下载桥程序。
+默认模型：全部统一为 **4.1 Flash = `deepseek-flash`**：01 版 `model = deepseek-flash`（`thinking=false`，`review_thinking=true`）；02 版 `fast_model = deepseek-flash`（`fast_thinking=false`）+ `deep_model = deepseek-flash`（`deep_thinking=false`，`review_thinking=true`）；03 版 `model = deepseek-flash`。`deepseek-v4-pro` 仅作为配置可选覆盖保留。如需换模型，直接改配置 JSON 里对应字段即可，无需重新下载桥程序。
 
 ---
 
@@ -74,7 +74,7 @@
 2. 正常应显示「桥在线 / Key 已加载」。若显示不在线：确认桥窗口开着、`windows\config\deepseek_config.json` 已填真实 Key。
 3. EA 输入参数都是**中文**（MT5 里右键 EA → 属性 → 输入参数），默认 `允许自动交易（总开关，默认关闭）` 为 false、`允许实盘账户开单（false=拒绝实盘）` 为 false。
 4. 确认是**模拟账户**后，把 `允许自动交易` 改为 true，开始观察模拟盘下单、硬 SL/TP、止损复盘与解锁；`允许实盘账户开单` 在测试阶段保持 false。
-5. 若使用主副号跟单（v1.7.1）：主号保持 `FollowMaster=false`（默认），副号改为 `true`（中文标签「跟单副号（跟随本版本主号动作，不调用AI）」）；面板会显示 `角色: 主号` 或 `角色: 副号跟单`。同版本必须恰好 1 个主号；有副号时 0 主号或多主号都会停跟（桥日志 `follow_no_master` / `follow_multiple_masters`）。详见 [主副号跟单说明](主副号跟单说明.md)。
+5. 若使用主副号跟单（v1.8.0）：主号保持 `FollowMaster=false`（默认），副号改为 `true`（中文标签「跟单副号（跟随本版本主号动作，不调用AI）」）；面板会显示 `角色: 主号` 或 `角色: 副号跟单`。同版本必须恰好 1 个主号；有副号时 0 主号或多主号都会停跟（桥日志 `follow_no_master` / `follow_multiple_masters`）。详见 [主副号跟单说明](主副号跟单说明.md)。
 
 ---
 
@@ -117,11 +117,11 @@
 | DeepSeek 返回 401 / 额度错误 | 检查 JSON 中 `api_key` 是否正确、DeepSeek 账户余额/额度 |
 | 面板显示桥不在线 | 桥窗口被关了；重新双击 `start_bridge.bat` 并保持运行 |
 | `.ex5` 拖不进图表 / 找不到 EA | 先复制进 MT5 数据文件夹的 `MQL5\Experts`，再在导航器右键「刷新」；不能把文件内容粘贴到图表 |
-| EA 不下单 | 确认模拟账户且 `EnableTrading=true`；检查是否在新闻过滤、禁开时段、连亏冷却、点差过滤中；`WAIT`（无有效 SCALP/RANGE 事件或数据不足）或复盘锁期间为 HOLD，v1.7.1 合格 SCALP 事件优先于 WAIT，RANGE 按高抛低吸/突破规则寻找短线入场；`NewsFailOpen=true` 时日历不可用不会永久停开 |
+| EA 不下单 | 确认模拟账户且 `EnableTrading=true`；检查是否在新闻过滤、禁开时段、连亏冷却、点差过滤中；`WAIT`（无有效 SCALP/RANGE 事件或数据不足）或复盘锁期间为 HOLD，v1.8.0 合格 SCALP 五形态事件（普通 55/亚盘 65）优先于 WAIT，RANGE 按高抛低吸/突破规则寻找短线入场；`NewsFailOpen=true` 时日历不可用不会永久停开 |
 | 日志反复 `trade_session_block` | 旧版在无交易时段表时误判休市；升级 v1.0.6+（仅 `SYMBOL_TRADE_MODE_FULL` + 有效新鲜报价 ≤29 秒回退，01 日志去重）；仍出现则检查交易模式或报价是否超时 |
 | 数据库找不到 | 在 `windows\data\memory.db`（不在 MT5 通信目录；本地 MQL5\Files 只放 JSON 通信文件）；删除后启动桥会自动重建 |
-| 日志出现 `拒绝信号 ...: spread_limit(spread=... max=...)` | 当前点差超过 `MaxSpreadUSD`（v1.7.1 优先美元口径并按 ATR 动态缩放，3 位报价兼容 `MaxSpreadPoints=500`）；默认 0.80/动态上限 1.50，实盘剧烈波动时可在预设/输入参数里谨慎调整，不要设得过大 |
-| 日志出现 `拒绝信号 ...: entry_drift_limit(drift=... max=...)` | 桥生成信号到 EA 下单之间价格波动超过动态 `MaxEntryDriftUSD`（`min(2.50,max(1.20,0.35×ATR))`；v1.7.1 新预设为 1.8），可适度调整但不要过大 |
+| 日志出现 `拒绝信号 ...: spread_limit(spread=... max=...)` | 当前点差超过 `MaxSpreadUSD`（EA 侧为静态美元优先上限，`MaxSpreadPoints=500` 兼容 3 位报价；ATR 动态点差上限 1.50 仅在 Python 桥生效）；预设默认 0.80，实盘剧烈波动时可在预设/输入参数里谨慎调整，不要设得过大 |
+| 日志出现 `拒绝信号 ...: entry_drift_limit(drift=... max=...)` | 桥生成信号到 EA 下单之间价格波动超过 `MaxEntryDriftUSD`（预设 1.8；桥侧 Python 动态漂移 `min(2.50,max(1.80,0.35×ATR))`，EA 侧按输入静态 1.8 校验），可适度调整但不要过大 |
 | 日志出现 `拒绝信号 ...: risk_reward_or_stop_level` | 实价与决策价偏离导致 SL/TP 距离/盈亏比不满足约束；v1.2.0 已为 SL/TP 预留 1.2 USD 缓冲，请确认 EA 和桥都换成了新版 |
 | 日志出现 `拒绝信号 ...: news_filter_calendar_unavailable` | MT5 取不到经济日历数据；等日历加载/检查终端联网，或临时把 `UseNewsFilter` 设为 `false` 再测试 |
 | 日志出现 `拒绝信号 ...: review_lock / position_or_order_open / loss_cooldown / daily_loss_limit` | 分别表示还在等上一单复盘解锁、已有持仓或挂单、连亏冷却中、或达到单日最大亏损，属正常风控 |
